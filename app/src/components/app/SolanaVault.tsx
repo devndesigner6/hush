@@ -1,0 +1,1218 @@
+"use client";
+
+/**
+ * The Vault on Solana: the same overview, action row and forms as on the EVM
+ * networks (VaultHome, VaultHub's row, Add privately's amount card), over the
+ * Solana account (SolanaAccount). Solana has Add privately, Pay privately
+ * (to a private address or by claim link), Receive (with Claim a payment and
+ * Request a payment), Cash out (to any wallet, the person's own a tap away),
+ * and Send from your wallet: a public send from the wallet itself, which needs
+ * no private account (lib/solanaRings/publicSend). Swap, Agent top-ups and
+ * Trade are not on Solana yet, so they are not listed here.
+ *
+ * What each screen says follows lib/solanaRings/config: a private payment
+ * hides the token and the amount, the two private accounts it moves between
+ * show, adding shows the wallet it came from, and a cash out shows where it
+ * went. A cash out and a public send are public at the address they reach.
+ * Never say or suggest that the sender or the recipient is hidden.
+ */
+import { CashOutAddresses } from "./CashOutAddresses";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { nextUnread, privateNote } from "@/lib/balanceWords";
+import { SOLANA_CASH_OUT_FEE_BPS, cashOutSplit } from "@/lib/solanaRings/cashOutFee";
+import { bpsPercent } from "@/lib/cashOutFee";
+import {
+  SOLANA_RINGS_NETWORK,
+  RINGS_PRIVACY_NOTE,
+  SOLANA_CLAIM_LINKS_ENABLED,
+  SOLANA_NOT_A_WALLET_MESSAGE,
+  SOLANA_NO_PRIVATE_ACCOUNT_MESSAGE,
+  addFeePayer,
+  isSolanaProgramOrMint,
+  ringsAssets,
+  ringsExplorerTx,
+  type RingsAsset,
+} from "@/lib/solanaRings/config";
+import { canSignOnly } from "@/lib/solanaWallet";
+import { isGloamAccount } from "@/lib/turnkeySolana";
+import { CopyButton } from "@/components/ui/CodeBlock";
+import type { PublicSendQuote } from "@/lib/solanaRings/client";
+import {
+  addSolMessage,
+  maxSolSend,
+  publicSendCost,
+  sendPriorityFee,
+  sendUnits,
+  solExact,
+  solSendProblem,
+  solToAdd,
+  solanaSendTargetProblem,
+} from "@/lib/solanaRings/publicSend";
+import { WATCH_MS, addScreen, nothingToAdd } from "@/lib/firstDeposit";
+import { countAdd } from "@/lib/funnel";
+import { ADD_FIRST, addAssetHref, type VaultActionId, type VaultActionInfo } from "@/lib/vaultHub";
+import { SOLANA_VAULT_ACTIONS } from "@/lib/solanaRings/vaultActions";
+import { ActionTile, BalancePane, QuickRow, type Holding } from "./VaultHome";
+import { MoneyLanded, WalletAddressToFund } from "./FirstDeposit";
+import { SuccessModal } from "./SuccessModal";
+import { PayReasonAsk } from "./PayReasonAsk";
+import { TokenLogo } from "./TokenLogo";
+import {
+  FadingHint,
+  SOLANA_NET_LABEL,
+  SolanaActionButton,
+  SolanaAmountCard,
+  SolanaEmptyBalance,
+  SolanaError,
+  SolanaGate,
+  SolanaSteps,
+  amountProblem,
+  preferredAsset,
+  useShownAssets,
+  useSolanaUsd,
+  usd,
+} from "./SolanaParts";
+import { formatSolAmount, parseSolAmount, plainSolAmount, shortSol, useSolana } from "./SolanaAccount";
+import { displayAmountText, typedAmount } from "@/lib/amountShort";
+import { SolanaArrivals, SolanaBridgeIn } from "./SolanaBridgeIn";
+import { solanaBridgeVisible } from "@/lib/solanaRings/bridgeIn";
+import { claimLinkUrl, decodeClaim, decodeRequest, requestBodyFromHash, type SolanaRequest } from "@/lib/solanaRings/claimLink";
+import { SolanaClaimCard, SolanaLinkShare, SolanaRequestBanner, SolanaRequestCard, SolanaSentLinks, useSolanaClaimFromUrl } from "./SolanaLinks";
+import { LockPhraseField } from "./ClaimPhrase";
+import { FitText } from "@/components/ui/FitText";
+
+/** What a claim link shows on Solana, said where one is made. */
+const LINK_PRIVACY_NOTE =
+  "On Solana, a claim link hides the token and the amount. Your private account, the link's one-time account and the account that claims it show on Solana.";
+
+function holdings(b: Record<string, bigint> | null, toUsd: (id: string, v: bigint) => number | null): Holding[] {
+  if (!b) return [];
+  return ringsAssets()
+    .filter((a) => (b[a.id] ?? 0n) > 0n)
+    .map((a) => ({
+      id: a.id,
+      symbol: a.symbol,
+      logoId: a.id,
+      text: formatSolAmount(b[a.id]!, a.decimals),
+      amount: toUsd(a.id, b[a.id]!) ?? 0,
+      dollar: Boolean(a.stable),
+    }))
+    .sort((x, y) => y.amount - x.amount);
+}
+
+function listOr(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`;
+}
+
+// ---------------------------------------------------------------- overview
+
+export function SolanaVaultHome({ missing }: { missing?: string | null }) {
+  const sol = useSolana();
+  const toUsd = useSolanaUsd();
+  const shown = useShownAssets();
+  if (!sol) return null;
+  const { address, balances, walletBalances } = sol;
+  const privateRows = holdings(balances, toUsd);
+  const walletRows = holdings(walletBalances, toUsd);
+  const known = Boolean(address && balances);
+  const hasPrivate = privateRows.length > 0;
+  const blockedFor = (a: VaultActionInfo) => (known && !hasPrivate && (a.id === "pay" || a.id === "cashout") ? ADD_FIRST : null);
+  const firstWallet = walletRows[0];
+  const symbols = listOr(shown.map((a) => a.symbol));
+
+  const failed = !sol.task && sol.error?.kind === "refresh";
+  const next: { text: string; action: React.ReactNode } = !balances || (!hasPrivate && !walletBalances)
+    ? nextUnread(!balances && failed)
+    : hasPrivate
+    ? {
+        text: "Pay privately from your private balance, or cash out to any Solana address.",
+        action: (
+          <Link href="/app/vault?tab=move" className="btn btn-ink">
+            Pay privately
+          </Link>
+        ),
+      }
+    : firstWallet
+      ? {
+          text: `You have ${firstWallet.text} ${firstWallet.symbol} in your Solana wallet. Add it privately, or send it to another wallet.`,
+          action: (
+            <div className="flex flex-wrap gap-2">
+              <Link href={addAssetHref(firstWallet.id)} className="btn btn-ink">
+                Add privately
+              </Link>
+              <Link href="/app/vault?tab=send" className="btn btn-ghost">
+                Send from wallet
+              </Link>
+            </div>
+          ),
+        }
+      : {
+          text: `Nothing to add yet. Send ${symbols} to your Solana wallet first.`,
+          action: (
+            <Link href="/app/vault?tab=shield" className="btn btn-ink">
+              Show my address
+            </Link>
+          ),
+        };
+
+  return (
+    <div className="space-y-6">
+      {missing && (
+        <p role="status" className="rounded-[16px] bg-surface px-4 py-3 text-[14px] text-soft">
+          {missing} is not on Solana yet. Here is what Hush does on Solana.
+        </p>
+      )}
+      <QuickRow actions={SOLANA_VAULT_ACTIONS} blockedFor={blockedFor} />
+
+      <SolanaNotPrivateYet />
+      {!address ? (
+        <SolanaGate />
+      ) : (
+        <section className="gl-card overflow-hidden" aria-labelledby="vault-money-title">
+          <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
+            <h2 id="vault-money-title" className="text-[15px] text-foreground">
+              Your money on Solana
+            </h2>
+            <span className="shrink-0 text-[13px] text-mute">{SOLANA_NET_LABEL === "devnet" ? "Devnet" : "Mainnet"}</span>
+          </div>
+          <div className="mt-4 grid gap-px border-y border-line bg-line sm:grid-cols-2">
+            <BalancePane
+              sealed
+              title="Private balance"
+              badge="Only you"
+              rows={privateRows}
+              loading={!balances}
+              empty={displayAmountText("0")}
+              note={privateNote({ read: Boolean(balances), failed, has: hasPrivate })}
+            />
+            <BalancePane
+              sealed={false}
+              title="In your wallet"
+              badge={null}
+              rows={walletRows}
+              loading={!walletBalances}
+              empty={displayAmountText("0")}
+              note="Anyone can see this on the explorer."
+            />
+          </div>
+          <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7" aria-live="polite">
+            <p className="min-w-0 text-[14px] leading-relaxed text-soft">{next.text}</p>
+            {next.action && <div className="shrink-0 max-sm:[&>.btn]:w-full">{next.action}</div>}
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby="vault-actions-title">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
+          <h2 id="vault-actions-title" className="t-eyebrow">
+            What you can do
+          </h2>
+        </div>
+        <ul className={`gl-card divide-y divide-line overflow-hidden xl:grid xl:divide-x xl:divide-y-0 ${SOLANA_VAULT_ACTIONS.length >= 5 ? "xl:grid-cols-5" : "xl:grid-cols-4"}`}>
+          {SOLANA_VAULT_ACTIONS.map((a) => (
+            <li key={a.id} className="min-w-0">
+              <ActionTile action={a} blocked={blockedFor(a)} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Before the account is open, the card beside the connect step says it already. */}
+      {address && (
+      <p className="max-w-[68ch] px-1 text-[13px] leading-relaxed text-mute">
+        {RINGS_PRIVACY_NOTE}{" "}
+        <Link
+          href="/docs/privacy-model"
+          className="font-medium text-foreground underline decoration-line-strong underline-offset-4 hover:decoration-foreground"
+        >
+          What stays private
+        </Link>
+      </p>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- the panel under the action row
+
+export function SolanaVaultPanel({ id, onReceive }: { id: VaultActionId; onReceive: () => void }) {
+  const sol = useSolana();
+  // A claim link opened here (#sol=...), kept for the tab while the wallet connects.
+  const claim = useSolanaClaimFromUrl();
+  if (!sol) return null;
+  // A public send needs only the wallet, never the private account.
+  if (id === "send") return sol.main ? <SolanaSendView /> : <SolanaGate />;
+  // Reopening a kept account: the form shows at once and its balance fills in (the button waits).
+  const opening = !sol.address && sol.restoring && Boolean(sol.main);
+  if (!sol.address && !opening) return <SolanaGate lead={claim && id === "receive" ? <ClaimWaiting body={claim} /> : undefined} />;
+  if (!sol.address && id === "receive") return <SolanaGate />;
+  if (id === "shield") return <SolanaAddView />;
+  if (id === "pay") return <SolanaSpendView kind="pay" onReceive={onReceive} />;
+  if (id === "cashout") return <SolanaSpendView kind="cashout" onReceive={onReceive} />;
+  if (id === "receive") return <SolanaReceiveView claim={claim} />;
+  return null;
+}
+
+/** Above the connect card when a claim link opened the app: what waits, and that the account comes first. */
+function ClaimWaiting({ body }: { body: string }) {
+  const read = decodeClaim(body);
+  const shown = read.ok ? read.claim : read.why === "locked" ? read.head : null;
+  if (!shown) return null;
+  const { asset, amount } = shown;
+  return (
+    <section className="gl-card flex items-center gap-4 p-5 sm:p-6" aria-label="A payment for you">
+      <TokenLogo id={asset.id} symbol={asset.symbol} size={40} />
+      <div className="min-w-0">
+        <p className="text-[15px] text-foreground">
+          Someone sent you <span className="tnum font-medium">{formatSolAmount(amount, asset.decimals)} {asset.symbol}</span>
+        </p>
+        <p className="mt-0.5 text-[13px] leading-relaxed text-mute">
+          Open your private account below, then claim it. It waits in the link until you do.{read.ok ? "" : " It is locked, so you need the phrase too."}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function useSuccess() {
+  const [shown, setShown] = useState<{ title: string; body: ReactNode; asset: RingsAsset; amount: bigint; sig: string; paid?: boolean } | null>(null);
+  const modal = (
+    <SuccessModal
+      open={Boolean(shown)}
+      title={shown?.title ?? ""}
+      body={shown?.body ?? ""}
+      logo={shown ? <TokenLogo id={shown.asset.id} symbol={shown.asset.symbol} size={56} /> : undefined}
+      amount={shown ? `${formatSolAmount(shown.amount, shown.asset.decimals)} ${shown.asset.symbol}` : undefined}
+      primaryHref={shown ? ringsExplorerTx(shown.sig) : undefined}
+      primaryLabel="View on explorer"
+      secondaryLabel="Done"
+      after={shown?.paid ? <PayReasonAsk testnet={SOLANA_RINGS_NETWORK !== "mainnet"} /> : undefined}
+      onClose={() => setShown(null)}
+    />
+  );
+  return { show: setShown, modal };
+}
+
+/** Hush's Solana relay is low on SOL: payments out wait. */
+function RelayPaused() {
+  return (
+    <p className="mt-4 rounded-[16px] bg-warn-soft px-4 py-3 text-[13px] leading-relaxed text-warn">
+      Private payments on Solana are paused for a moment. Try again later.
+    </p>
+  );
+}
+
+// ---------------------------------------------------------------- Add privately
+
+/** Kept back from Max: SOL also pays the network fee for adding. */
+const SOL_KEPT = 10_000_000n;
+
+export function SolanaAddView() {
+  const sol = useSolana()!;
+  const sp = useSearchParams();
+  // ZEC shows once it is read as set up (useShownAssets); ?asset=zec waits for that read
+  const assets = useShownAssets();
+  const [assetId, setAssetId] = useState(() => {
+    const want = sp.get("asset");
+    return ringsAssets().some((a) => a.id === want) ? want! : assets[0]!.id;
+  });
+  const [amount, setAmount] = useState("");
+  const { show, modal } = useSuccess();
+  const asset = assets.find((a) => a.id === assetId) ?? assets[0]!;
+  const inWallet = sol.walletBalances?.[asset.id] ?? null;
+  // SOL also pays the network fee for adding: keep a little back from Max.
+  const spendable = inWallet === null ? null : asset.id === "sol" ? (inWallet > SOL_KEPT ? inWallet - SOL_KEPT : 0n) : inWallet;
+  const problem = amountProblem(amount, asset, inWallet);
+  const value = parseSolAmount(amount, asset.decimals);
+  const working = sol.task?.kind === "add";
+  const stop = !sol.address
+    ? "Opening your account"
+    : sol.ready[asset.id] === false
+      ? `${asset.symbol} is not set up on Hush yet`
+      : inWallet === 0n
+        ? `No ${asset.symbol} in this wallet`
+        : !amount.trim() || (value === null && !problem)
+          ? "Enter an amount"
+          : problem
+            ? inWallet !== null && value !== null && value > inWallet
+              ? `Not enough ${asset.symbol}`
+              : "Enter a valid amount"
+            : null;
+  // A balance Solana didn't answer for is missing, not zero.
+  const walletEmpty = sol.walletBalances !== null && nothingToAdd({ listRead: true, tokens: assets.map((a) => sol.walletBalances![a.id]), native: null });
+  const testnet = sol.network !== "mainnet";
+  // An empty wallet: its own address to send money to, watched while the page is on screen, as on EVM (ShieldView).
+  const screen = addScreen({ ready: Boolean(sol.address && sol.main) && !working, nothing: walletEmpty, testnet, paused: false, demo: sol.demo });
+  // the wallet this visit saw empty: another one with money in it is not money that landed
+  const wallet = sol.main?.account.address ?? null;
+  const [waitingFor, setWaitingFor] = useState<string | null>(null);
+  const waiting = waitingFor !== null && waitingFor === wallet;
+  const [landed, setLanded] = useState<{ id: string; amount: string } | null>(null);
+  if (screen === "address" && !waiting) {
+    setWaitingFor(wallet);
+    setLanded(null);
+  } else if (waiting && screen === "form" && !working && sol.walletBalances) {
+    const best = preferredAsset(sol.walletBalances, assets);
+    const raw = sol.walletBalances[best.id] ?? 0n;
+    const most = best.id === "sol" ? (raw > SOL_KEPT ? raw - SOL_KEPT : 0n) : raw;
+    // a little SOL sent for the fee can land first; the money itself then takes its place, unless the form was changed
+    const untouched = !landed || (assetId === landed.id && amount === landed.amount);
+    if (most > 0n && best.id !== landed?.id && untouched) {
+      const filled = plainSolAmount(most, best.decimals);
+      setLanded({ id: best.id, amount: filled });
+      setAssetId(best.id);
+      setAmount(filled);
+    }
+  }
+  const { refreshWallet } = sol;
+  useEffect(() => {
+    if (!waiting) return;
+    const t = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshWallet();
+    }, WATCH_MS);
+    return () => window.clearInterval(t);
+  }, [waiting, refreshWallet]);
+  const openedAdd = Boolean(sol.address) && !sol.demo;
+  useEffect(() => {
+    if (openedAdd) countAdd("add_opened", testnet);
+  }, [openedAdd, testnet]);
+  const cameEmpty = !sol.demo && screen !== "form";
+  const [added, setAdded] = useState(false);
+  useEffect(() => {
+    // a wallet this visit's own deposit just emptied did not come empty
+    if (cameEmpty && !added) countAdd("add_empty", testnet);
+  }, [cameEmpty, added, testnet]);
+  // Who pays the network fee, by the client's rule (lib/solanaRings/client buildAddFor, which reads the SOL again just before).
+  const feePayerFor = (a: RingsAsset) =>
+    sol.main && sol.relay
+      ? addFeePayer({ asset: a, walletLamports: sol.walletBalances?.sol ?? null, relay: sol.relay, signOnly: sol.demo || canSignOnly(sol.main.wallet) })
+      : "wallet";
+  const feePayer = feePayerFor(asset);
+
+  return (
+    <div className="grid items-start gap-6">
+      <section className="gl-card min-w-0 p-5 sm:p-7">
+        {/* titled by the page, and the form says from where to where itself, as on EVM */}
+        <h2 className="gl-action-title t-title text-foreground">Add privately</h2>
+
+        {waiting && landed?.id === asset.id && !working && <MoneyLanded symbol={asset.symbol} />}
+
+        {screen === "address" ? (
+          <WalletAddressToFund
+            address={sol.main!.account.address}
+            what={listOr(assets.map((a) => a.symbol))}
+            network="Solana"
+            feeCoin={assets.some((a) => feePayerFor(a) === "needs_sol") ? "SOL" : null}
+          />
+        ) : (
+        <>
+        <div className="mt-6">
+          <SolanaAmountCard
+            id="sol-add-amount"
+            label="You add"
+            balanceLabel="In wallet"
+            balance={inWallet}
+            spendable={spendable}
+            asset={asset}
+            assets={assets}
+            onAsset={(id) => {
+              setAssetId(id);
+              setAmount("");
+            }}
+            amount={amount}
+            onAmount={setAmount}
+            problem={problem}
+            disabled={working}
+          />
+          <div
+            aria-hidden
+            className="relative z-10 mx-auto -my-3 grid h-9 w-9 place-items-center rounded-full border-4 border-panel bg-sealed-soft text-sealed"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5v14m0 0l-5-5m5 5l5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <div className="rounded-[16px] bg-surface p-[16px] sm:p-5">
+            <div className="flex items-center justify-between gap-3 text-[13px]">
+              <span className="text-mute">Into your private balance</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-sealed">
+                <span className="h-1.5 w-1.5 rounded-full bg-sealed" aria-hidden />
+                Only you
+              </span>
+            </div>
+            <FitText min={18} className="tnum mt-3 text-[28px] font-light leading-none tracking-[-0.02em] text-foreground">
+              {value !== null ? typedAmount(amount) : displayAmountText("0")} <span className="text-[15px] tracking-normal text-mute">{asset.symbol}</span>
+            </FitText>
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <SolanaActionButton
+            kind="add"
+            label={`Add ${asset.symbol} privately`}
+            stop={stop}
+            onClick={() => {
+              if (value === null) return;
+              if (!sol.demo) countAdd("add_started", testnet);
+              void sol.add(asset, value).then((sig) => {
+                if (!sig) return;
+                if (!sol.demo) countAdd("add_done", testnet);
+                setAdded(true);
+                setWaitingFor(null);
+                setLanded(null);
+                show({
+                  title: "Added privately",
+                  body: "It is in your private balance now. Only you can see it.",
+                  asset,
+                  amount: value,
+                  sig,
+                });
+                setAmount("");
+              });
+            }}
+          />
+          {screen === "test-funds" && (
+            <p className="mt-3 rounded-[16px] bg-surface px-4 py-3 text-[13.5px] leading-relaxed text-soft">
+              Nothing to add yet. Send {listOr(assets.map((a) => a.symbol))} to {shortSol(sol.main?.account.address ?? "")} first.
+            </p>
+          )}
+          {feePayer === "relay" && <p className="mt-3 text-center text-[12.5px] leading-relaxed text-mute">Hush pays the network fee. The deposit shows it came through Hush.</p>}
+          {feePayer === "needs_sol" && !walletEmpty && inWallet !== 0n && !working && (
+            <p className="mt-3 rounded-[16px] bg-surface px-4 py-3 text-[13.5px] leading-relaxed text-soft">Your wallet needs a little SOL for the network fee.</p>
+          )}
+        </div>
+        </>
+        )}
+        <SolanaSteps task={working ? sol.task : null} amount={value !== null ? `${typedAmount(amount)} ${asset.symbol}` : undefined} className="mt-4" />
+        <SolanaError kind="add" className="mt-4" />
+
+        {asset.note && <p className="mt-4 text-center text-[12.5px] leading-relaxed text-mute">{asset.note}</p>}
+        <p className={`${asset.note ? "mt-1.5" : "mt-4"} text-center text-[12.5px] text-mute`}>Adding shows your wallet, the token and the amount on Solana.</p>
+      </section>
+
+      <SolanaFromAnotherChain />
+      {modal}
+    </div>
+  );
+}
+
+/** After money that arrived went private (SolanaBridgeIn): the private balance as the account holds it now. */
+function useShowPrivate(): () => void {
+  const sol = useSolana();
+  const session = sol?.session ?? null;
+  const setBalances = sol?.setBalances;
+  return useCallback(() => {
+    if (session && setBalances) void import("@/lib/solanaRings/client").then((l) => setBalances(l.ringsBalances(session)));
+  }, [session, setBalances]);
+}
+
+/**
+ * Add privately's "from another chain" card, where EVM's Add shows its bridge
+ * card: money from another chain into the private balance on Solana
+ * (SolanaBridgeIn). Hidden unless NEXT_PUBLIC_SOLANA_BRIDGE_IN is on
+ * (lib/solanaRings/bridgeIn solanaBridgeVisible), and in the demo.
+ */
+export function SolanaFromAnotherChain() {
+  const sol = useSolana();
+  const onPrivate = useShowPrivate();
+  if (!sol?.session || !solanaBridgeVisible(sol.network)) return null;
+  return <SolanaBridgeIn session={sol.session} ready={sol.ready} relayFunded={sol.relay?.funded !== false} onPrivate={onPrivate} />;
+}
+
+/**
+ * Money at the private account's own address that isn't private yet, with
+ * Make it private (SolanaArrivals). Shown wherever the balance is: the Vault
+ * and Portfolio. Nothing when there is none.
+ */
+export function SolanaNotPrivateYet() {
+  const sol = useSolana();
+  const onPrivate = useShowPrivate();
+  if (!sol?.session) return null;
+  return <SolanaArrivals session={sol.session} onPrivate={onPrivate} />;
+}
+
+// ---------------------------------------------------------------- Pay privately and Cash out
+
+/** A request link (#solreq=...) in the address bar, read once on mount: null when there is none. */
+function useSolanaRequestFromUrl(network: string): { request: SolanaRequest | null; problem: string | null } {
+  const [found, setFound] = useState<{ request: SolanaRequest | null; problem: string | null }>({ request: null, problem: null });
+  useEffect(() => {
+    const body = requestBodyFromHash(window.location.hash);
+    if (!body) return;
+    const r = decodeRequest(body);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the request lives in the address bar's fragment, read once after mount
+    setFound(
+      !r.ok
+        ? { request: null, problem: r.why === "unknown" ? "This request is from a newer Hush. Reload the page and try again." : "This request link is cut off or damaged. Ask them to send it again." }
+        : r.request.network !== network
+          ? { request: null, problem: `This request is for Solana ${r.request.network}, and this is Hush on Solana ${network}.` }
+          : { request: r.request, problem: null }
+    );
+  }, [network]);
+  return found;
+}
+
+const CASH_OUT_HREF = "/app/vault?tab=move&mode=cashout";
+/** From Pay to Cash out: the wallet Pay found has no private account, and the asset. In memory for that one step, never in the address bar. */
+let carried: { to: string; assetId: string } | null = null;
+
+/** Pay's way to a wallet outside Hush, under its two private choices: Cash out. */
+export function AnyAddressChoice() {
+  return (
+    <Link
+      href={CASH_OUT_HREF}
+      className="mt-2 flex min-h-[60px] min-w-0 items-center justify-between gap-3 rounded-[14px] border border-line px-3.5 py-3 text-left transition-colors hover:border-line-strong hover:bg-surface"
+    >
+      <span className="min-w-0">
+        <span className="block text-[14.5px] leading-snug text-foreground">Any Solana address</span>
+        <span className="mt-0.5 block text-[12px] leading-snug text-mute">It arrives as public money</span>
+      </span>
+      <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" className="shrink-0 text-mute">
+        <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
+  );
+}
+
+/** Under "no private account": Cash out to that same wallet, filled in. */
+export function CashOutInstead({ to, onOpen }: { to: string; onOpen: () => void }) {
+  return (
+    <div className="mt-3 rounded-[16px] bg-surface px-4 py-3.5">
+      <p className="text-[13.5px] leading-relaxed text-soft">Cash out reaches any Solana address. It arrives as public money.</p>
+      <Link href={CASH_OUT_HREF} onClick={onOpen} className="btn btn-ghost btn-sm mt-3">
+        Cash out to {shortSol(to)}
+      </Link>
+    </div>
+  );
+}
+
+function SolanaSpendView({ kind, onReceive }: { kind: "pay" | "cashout"; onReceive: () => void }) {
+  const sol = useSolana()!;
+  const toUsd = useSolanaUsd();
+  const assets = useShownAssets(sol.balances);
+  const own = sol.main?.account.address ?? "";
+  const firstHeld = sol.balances ? preferredAsset(sol.balances, assets) : null;
+  const from = kind === "cashout" ? carried : null;
+  const [assetId, setAssetId] = useState(from?.assetId ?? preferredAsset(sol.balances, assets).id);
+  const [amount, setAmount] = useState("");
+  // Cash out starts empty: any wallet, with the person's own a tap away (it used to start on it, and money kept landing back there).
+  // Only a wallet Pay couldn't reach comes along (CashOutInstead).
+  const [to, setTo] = useState(from?.to ?? "");
+  useEffect(() => {
+    carried = null;
+  }, []);
+  // The address the last payment was for, so its answer is never read as another's.
+  const [tried, setTried] = useState("");
+  // Pay to a private address, or make a claim link anyone can claim (as on the other chains).
+  const [style, setStyle] = useState<"direct" | "link">("direct");
+  const [made, setMade] = useState<{ url: string; label: string; asset: RingsAsset; amount: bigint; locked: boolean } | null>(null);
+  // A claim link's phrase (lib/claimLock): used to lock the link, never kept.
+  const [phrase, setPhrase] = useState("");
+  const { show, modal } = useSuccess();
+  const fromUrl = useSolanaRequestFromUrl(sol.network);
+  const [request, setRequest] = useState<SolanaRequest | null>(null);
+  const [filledFor, setFilledFor] = useState<SolanaRequest | null>(null);
+  // A request link fills in who, what and how much, once.
+  useEffect(() => {
+    if (kind !== "pay" || !fromUrl.request || filledFor === fromUrl.request) return;
+    const r = fromUrl.request;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the request is read from the address bar after mount
+    setFilledFor(r);
+    setRequest(r);
+    setStyle("direct");
+    setTo(r.to);
+    setAssetId(r.asset.id);
+    if (r.amount !== null) setAmount(plainSolAmount(r.amount, r.asset.decimals));
+  }, [kind, fromUrl.request, filledFor]);
+  // The first read of the balance names the asset to pay with (a request names its own).
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the balance arrives after mount
+    if (firstHeld && !amount && !request && (sol.balances?.[assetId] ?? 0n) === 0n) setAssetId(firstHeld.id);
+  }, [firstHeld, amount, assetId, sol.balances, request]);
+
+  const asset = assets.find((a) => a.id === assetId) ?? assets[0]!;
+  const have = sol.balances?.[asset.id] ?? null;
+  const problem = amountProblem(amount, asset, have);
+  const value = parseSolAmount(amount, asset.decimals);
+  // Making a link waits on its flag (config SOLANA_CLAIM_LINKS_ENABLED); claiming one never does.
+  const byLink = SOLANA_CLAIM_LINKS_ENABLED && kind === "pay" && style === "link";
+  const working = sol.task?.kind === (byLink ? "link" : kind);
+  const session = sol.session;
+  const loadRecipients = useCallback(async () => {
+    if (!session) return [];
+    const { solanaPayees, solanaRecipients } = await import("@/lib/solanaRings/client");
+    return (await (kind === "pay" ? solanaPayees : solanaRecipients)(session)).load();
+  }, [session, kind]);
+  const target = byLink ? "" : to.trim();
+  const shape = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(target);
+  const toProblem = !target
+    ? null
+    : !shape
+      ? "That isn't a Solana address."
+      : kind === "pay" && target === sol.address
+        ? "That is your own private account."
+        : kind === "cashout" && isSolanaProgramOrMint(target)
+          ? SOLANA_NOT_A_WALLET_MESSAGE
+          : null;
+  const funded = sol.relay?.funded !== false;
+  const stop = !sol.address
+    ? "Opening your account"
+    : !funded
+    ? "Paused for a moment"
+    : sol.ready[asset.id] === false
+      ? `${asset.symbol} is not set up on Hush yet`
+      : !target && !byLink
+        ? kind === "pay"
+          ? "Enter a private address"
+          : "Enter where it goes"
+        : toProblem
+          ? "Check the address"
+          : !amount.trim() || (value === null && !problem)
+            ? "Enter an amount"
+            : problem
+              ? have !== null && value !== null && value > have
+                ? `Not enough ${asset.symbol}`
+                : "Enter a valid amount"
+              : null;
+  const empty = sol.balances !== null && Object.values(sol.balances).every((v) => v === 0n);
+  const title = kind === "pay" ? "Pay privately" : "Cash out";
+  const toMine = kind === "cashout" && Boolean(own) && target === own;
+  // "your Hush account", or the browser wallet's name: where a cash out to "my wallet" lands.
+  const walletName = sol.main ? (isGloamAccount(sol.main.wallet) ? "your Hush account" : sol.main.wallet.name) : "your wallet";
+  // The cash-out fee (lib/solanaRings/cashOutFee), 0 while it is off or for a pay.
+  const fee = kind === "cashout" && value !== null && !problem ? cashOutSplit(value, target).fee : 0n;
+
+  return (
+    <section className="gl-card min-w-0 p-5 sm:p-7">
+      {/* titled by the page; To and the amount say the rest, as on EVM */}
+      <h2 className="gl-action-title t-title text-foreground">{title}</h2>
+
+      {kind === "pay" && request && <SolanaRequestBanner request={request} onDismiss={() => setRequest(null)} />}
+      {kind === "pay" && fromUrl.problem && (
+        <p role="alert" className="mt-5 rounded-[16px] bg-warn-soft px-4 py-3 text-[13px] leading-relaxed text-warn">
+          {fromUrl.problem}
+        </p>
+      )}
+
+      {empty ? (
+        <SolanaEmptyBalance kind={kind} onReceive={onReceive} />
+      ) : (
+        <>
+          {kind === "pay" && SOLANA_CLAIM_LINKS_ENABLED && (
+            <div className="mt-6">
+              <p id="sol-pay-to" className="text-[13px] text-mute">
+                To
+              </p>
+              <div role="radiogroup" aria-labelledby="sol-pay-to" className="mt-2 grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ["direct", "Private address", "They already use Hush"],
+                    ["link", "Claim link", "Anyone, even new to Hush"],
+                  ] as const
+                ).map(([s, label, hint]) => {
+                  const active = style === s;
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      disabled={working}
+                      onClick={() => {
+                        setStyle(s);
+                        setMade(null);
+                        setPhrase("");
+                        sol.clearError();
+                      }}
+                      className={`flex min-h-[60px] min-w-0 items-start gap-3 rounded-[14px] border px-3.5 py-3 text-left transition-colors ${
+                        active ? "border-foreground bg-panel" : "border-line hover:border-line-strong hover:bg-surface"
+                      }`}
+                    >
+                      <span aria-hidden className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors ${active ? "border-foreground bg-foreground" : "border-line-strong"}`}>
+                        {active && <span className="h-2 w-2 rounded-full bg-panel" />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[14.5px] leading-snug text-foreground">{label}</span>
+                        <span className="mt-0.5 block text-[12px] leading-snug text-mute">{hint}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <AnyAddressChoice />
+              {byLink && (
+                <>
+                  <p className="mt-3 text-[12.5px] leading-relaxed text-mute">
+                    You get a link to send any way you like. They tap it and claim in Hush. Anyone with the link can claim it, so add a phrase to lock it. You can take it back until they do.
+                  </p>
+                  <div className="mt-4">
+                    <LockPhraseField id="sol-link-phrase" value={phrase} onChange={setPhrase} disabled={working} />
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+          {!byLink && (
+          <div className={kind === "pay" && SOLANA_CLAIM_LINKS_ENABLED ? "mt-5" : "mt-6"}>
+            <div className="flex items-baseline justify-between gap-3">
+              <label htmlFor={`sol-${kind}-to`} className="text-[13px] text-mute">
+                {kind === "pay" ? "To a Hush private address" : "To any Solana wallet"}
+              </label>
+              {kind === "cashout" && !toMine && own && (
+                <button type="button" onClick={() => setTo(own)} disabled={working} className="gl-chip">
+                  My wallet
+                </button>
+              )}
+            </div>
+            <input
+              id={`sol-${kind}-to`}
+              className="gl-input mt-1.5 font-mono text-[14px]"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              spellCheck={false}
+              autoComplete="off"
+              placeholder={kind === "pay" ? "Their Hush private address" : "Paste any Solana address"}
+              disabled={working}
+              aria-invalid={Boolean(toProblem) || undefined}
+            />
+            {session && (
+              <CashOutAddresses key={session.address + session.network + kind} kind={kind === "pay" ? "solana-private" : "solana"}
+                own={kind === "pay" ? session.address : own} value={to} load={loadRecipients} disabled={working} onSelect={setTo} />
+            )}
+            {toProblem ? (
+              <p role="alert" className="mt-1.5 text-[13px] text-danger">
+                {toProblem}
+              </p>
+            ) : toMine ? (
+              <FadingHint key={target}>This is {walletName}. To pay someone else, paste their address.</FadingHint>
+            ) : null}
+            {kind === "pay" && !SOLANA_CLAIM_LINKS_ENABLED && <AnyAddressChoice />}
+          </div>
+          )}
+
+          <div className="mt-5">
+            <SolanaAmountCard
+              id={`sol-${kind}-amount`}
+              label={kind === "pay" ? "You pay" : "You cash out"}
+              plain={kind === "cashout"}
+              balanceLabel="Private balance"
+              balance={have}
+              asset={asset}
+              assets={assets}
+              onAsset={(id) => {
+                setAssetId(id);
+                setAmount("");
+              }}
+              amount={amount}
+              onAmount={setAmount}
+              problem={problem}
+              disabled={working}
+            />
+          </div>
+          {kind === "cashout" && fee > 0n && value !== null && (
+            <div className="mt-4 border-t border-line pt-3">
+              <p className="text-[13px] text-mute">{toMine ? "You get" : "They get"}</p>
+              <FitText min={16} className="tnum mt-1.5 text-[22px] font-light leading-tight text-foreground">
+                {formatSolAmount(value - fee, asset.decimals)} <span className="text-[14px] text-mute">{asset.symbol}</span>
+              </FitText>
+              <p className="tnum mt-1 text-[12.5px] text-mute">
+                {bpsPercent(SOLANA_CASH_OUT_FEE_BPS)} fee: {formatSolAmount(fee, asset.decimals)} {asset.symbol}
+              </p>
+            </div>
+          )}
+
+          <p className="mt-4 text-[12.5px] leading-relaxed text-mute">
+            {byLink ? LINK_PRIVACY_NOTE : kind === "pay" ? RINGS_PRIVACY_NOTE : "Public at the address it reaches: the explorer shows that address, the token and the amount. Hush pays the network fee."}
+          </p>
+          {!funded && <RelayPaused />}
+
+          <div className="mt-5">
+            <SolanaActionButton
+              kind={byLink ? "link" : kind}
+              label={byLink ? "Make the claim link" : kind === "pay" ? "Pay privately" : toMine ? `Cash out to ${walletName}` : `Cash out to ${shortSol(target)}`}
+              stop={stop}
+              onClick={() => {
+                if (value === null) return;
+                if (byLink) {
+                  void sol.makeLink(asset, value, phrase).then((r) => {
+                    if (!r) return;
+                    setMade({ url: claimLinkUrl(r.shared, window.location.origin), label: `${formatSolAmount(value, asset.decimals)} ${asset.symbol}`, asset, amount: value, locked: r.shared !== r.body });
+                    setAmount("");
+                    setPhrase("");
+                  });
+                  return;
+                }
+                setTried(target);
+                const run = kind === "pay" ? sol.pay(target, asset, value) : sol.cashOut(target, asset, value);
+                void run.then((sig) => {
+                  if (!sig) return;
+                  const dollars = toUsd(asset.id, value);
+                  show({
+                    title: kind === "pay" ? "Paid privately" : "Cashed out",
+                    body:
+                      kind === "pay"
+                        ? `To ${shortSol(target)}. The token and the amount stay hidden on Solana.${dollars != null ? ` About ${usd(dollars)}.` : ""}`
+                        : toMine
+                          ? (
+                              <>
+                                It went to {walletName}, public there like any Solana transfer.{" "}
+                                <Link href="/app/vault?tab=send" className="font-medium text-foreground underline decoration-line-strong underline-offset-4 hover:decoration-foreground">
+                                  Send it to another wallet
+                                </Link>
+                              </>
+                            )
+                          : `It went to ${shortSol(target)}, public there like any Solana transfer.`,
+                    asset,
+                    amount: kind === "cashout" ? value - fee : value,
+                    sig,
+                    paid: kind === "pay",
+                  });
+                  setAmount("");
+                });
+              }}
+            />
+          </div>
+          <SolanaSteps task={working ? sol.task : null} amount={value !== null ? `${formatSolAmount(value, asset.decimals)} ${asset.symbol}` : undefined} className="mt-4" />
+          <SolanaError kind={byLink ? "link" : kind} className="mt-4" />
+          {kind === "pay" && !byLink && target && target === tried && sol.error?.kind === "pay" && sol.error.message === SOLANA_NO_PRIVATE_ACCOUNT_MESSAGE && (
+            <CashOutInstead to={target} onOpen={() => (carried = { to: target, assetId: asset.id })} />
+          )}
+        </>
+      )}
+      {kind === "pay" && <SolanaSentLinks />}
+      <SuccessModal
+        open={Boolean(made)}
+        title="Claim link ready"
+        // One screen: the amount and the link. Sent links, under the form, keeps a copy.
+        compact
+        body={null}
+        logo={made ? <TokenLogo id={made.asset.id} symbol={made.asset.symbol} size={56} /> : undefined}
+        amount={made?.label}
+        detail={made ? <SolanaLinkShare url={made.url} kind="claim" label={made.label} locked={made.locked} stacked /> : undefined}
+        secondaryLabel="Done"
+        onClose={() => setMade(null)}
+      />
+      {modal}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- Send from your wallet
+
+/**
+ * A public send from the wallet itself (the Hush account or a browser
+ * wallet) to any other Solana wallet: listed assets only, the address checked
+ * (never a program, a mint, a token account, this wallet or the private
+ * account), Max, and the network fee in SOL from the wallet. With too little
+ * SOL it says exactly how much to add and where; the button never pretends.
+ * Public: the explorer shows both wallets, the token and the amount.
+ */
+function SolanaSendView() {
+  const sol = useSolana()!;
+  const main = sol.main!;
+  const from = main.account.address;
+  const walletName = isGloamAccount(main.wallet) ? "your Hush account" : main.wallet.name;
+  const assets = useShownAssets(sol.walletBalances);
+  const firstHeld = sol.walletBalances ? preferredAsset(sol.walletBalances, assets) : null;
+  // The asset a link names (sendAssetHref), else one the wallet holds.
+  const want = useSearchParams().get("asset");
+  const [assetId, setAssetId] = useState(() => ringsAssets().find((a) => a.id === want)?.id ?? preferredAsset(sol.walletBalances, assets).id);
+  const [amount, setAmount] = useState("");
+  const [to, setTo] = useState("");
+  const { show, modal } = useSuccess();
+  // The first read of the wallet names the asset to send (one it holds).
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the wallet's balances arrive after mount
+    if (firstHeld && !amount && (sol.walletBalances?.[assetId] ?? 0n) === 0n) setAssetId(firstHeld.id);
+  }, [firstHeld, amount, assetId, sol.walletBalances]);
+
+  const asset = assets.find((a) => a.id === assetId) ?? assets[0]!;
+  const have = sol.walletBalances?.[asset.id] ?? null;
+  const lamportsNow = sol.walletBalances?.sol ?? null;
+  const target = to.trim();
+  const toProblem = solanaSendTargetProblem(target, from, sol.address);
+  const value = parseSolAmount(amount, asset.decimals);
+  const working = sol.task?.kind === "send";
+
+  // What it will cost before the recipient is read: the network fee at today's price (a token's account may add rent).
+  const guessUnits = sendUnits(asset, false);
+  const guessFee = publicSendCost({ priority: sendPriorityFee(sol.relay?.priorityMicroLamports, guessUnits), opensAccount: false, asset });
+  // SOL keeps its network fee back from Max.
+  const spendable = have === null ? null : asset.mint ? have : maxSolSend(have, guessFee.network);
+
+  // The recipient read from Solana, with the exact fee and the wallet's SOL (client quotePublicSend).
+  const [quote, setQuote] = useState<{ key: string; q: PublicSendQuote | null; error: string | null } | null>(null);
+  const key = `${asset.id}|${target}|${value ?? ""}`;
+  const ready = Boolean(target) && !toProblem && value !== null && value > 0n && (have === null || value <= have);
+  const { quoteSend } = sol;
+  useEffect(() => {
+    if (!ready || value === null) return;
+    let live = true;
+    const t = setTimeout(() => {
+      quoteSend(asset, target, value).then(
+        (q) => live && setQuote({ key, q, error: null }),
+        (e) => live && setQuote({ key, q: null, error: e instanceof Error ? e.message : "Solana is slow to answer. Try again." })
+      );
+    }, 350);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [ready, key, asset, target, value, quoteSend]);
+  const fresh = quote?.key === key ? quote : null;
+  const q = fresh?.q ?? null;
+  const lamports = q?.lamports ?? lamportsNow;
+  const cost = q?.cost ?? guessFee;
+
+  const overBalance = have !== null && value !== null && value > have;
+  const amountWords = amountProblem(amount, asset, have);
+  // SOL: the fee comes out of the same balance, a wallet is left empty or rent-exempt, a new address needs the minimum.
+  const solProblem =
+    !asset.mint && value !== null && value > 0n && lamports !== null
+      ? solSendProblem({ lamports, amount: value, network: cost.network, recipientExists: q?.recipientExists ?? true })
+      : null;
+  // A token: the wallet pays the fee (and a new token account's rent) in SOL.
+  const add = asset.mint && q ? solToAdd(q.lamports, q.cost.total) : 0n;
+  const problem = amountWords ?? solProblem;
+
+  const stop =
+    have === 0n
+      ? `No ${asset.symbol} in this wallet`
+      : !target
+        ? "Enter where it goes"
+        : toProblem
+          ? "Check the address"
+          : !amount.trim() || value === null || value === 0n
+            ? "Enter an amount"
+            : overBalance
+              ? `Not enough ${asset.symbol}`
+              : problem
+                ? "Check the amount"
+                : fresh?.error
+                  ? "Check the address"
+                  : !q
+                    ? "Checking the address"
+                    : add > 0n
+                      ? "Add SOL for the network fee"
+                      : null;
+
+  return (
+    <section className="gl-card min-w-0 p-5 sm:p-7">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="gl-action-title t-title text-foreground">Send from your wallet</h2>
+          <p className="mt-1 text-[14px] leading-relaxed text-mute">A regular transfer from {walletName} to any Solana wallet.</p>
+        </div>
+        <span className="inline-flex shrink-0 items-center rounded-full bg-surface px-2.5 py-1 text-[12px] text-mute">Public</span>
+      </div>
+
+      <div className="mt-6">
+        <label htmlFor="sol-send-to" className="text-[13px] text-mute">
+          To any Solana wallet
+        </label>
+        <input
+          id="sol-send-to"
+          className="gl-input mt-1.5 font-mono text-[14px]"
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+          spellCheck={false}
+          autoComplete="off"
+          placeholder="Paste any Solana address"
+          disabled={working}
+          aria-invalid={Boolean(toProblem || fresh?.error) || undefined}
+        />
+        {(toProblem || fresh?.error) && (
+          <p role="alert" className="mt-1.5 text-[13px] text-danger">
+            {toProblem ?? fresh?.error}
+          </p>
+        )}
+      </div>
+
+      <div className="mt-5">
+        <SolanaAmountCard
+          id="sol-send-amount"
+          label="You send"
+          balanceLabel="In wallet"
+          balance={have}
+          spendable={spendable}
+          asset={asset}
+          assets={assets}
+          onAsset={(id) => {
+            setAssetId(id);
+            setAmount("");
+          }}
+          amount={amount}
+          onAmount={setAmount}
+          problem={problem}
+          disabled={working}
+        />
+      </div>
+
+      <dl className="mt-4 space-y-1.5 text-[13px]">
+        <div className="flex justify-between gap-3">
+          <dt className="text-mute">Network fee</dt>
+          <dd className="tnum text-foreground">
+            {q ? "" : "About "}
+            {solExact(cost.network)} SOL, from {walletName}
+          </dd>
+        </div>
+        {q?.opensAccount && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-mute">Opens their {asset.symbol} account</dt>
+            <dd className="tnum text-foreground">{solExact(cost.rent)} SOL, once</dd>
+          </div>
+        )}
+      </dl>
+
+      {add > 0n && !working && (
+        <div className="mt-4 rounded-[16px] bg-surface px-4 py-3 text-[13.5px] leading-relaxed text-soft">
+          <p>{addSolMessage(add, walletName)}</p>
+          <div className="mt-2 flex items-center gap-2">
+            <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-foreground">{from}</code>
+            <CopyButton text={from} />
+          </div>
+        </div>
+      )}
+
+      <p className="mt-4 text-[12.5px] leading-relaxed text-mute">
+        Public: the explorer shows both wallets, the token and the amount.{" "}
+        <Link href="/app/vault?tab=shield" className="font-medium text-foreground underline decoration-line-strong underline-offset-4 hover:decoration-foreground">
+          Add privately
+        </Link>{" "}
+        first to pay from your private balance instead.
+      </p>
+
+      <div className="mt-5">
+        <SolanaActionButton
+          kind="send"
+          label={value !== null && value > 0n ? `Send ${formatSolAmount(value, asset.decimals)} ${asset.symbol}${target && !toProblem ? ` to ${shortSol(target)}` : ""}` : "Send"}
+          stop={stop}
+          onClick={() => {
+            if (!q || value === null) return;
+            void sol.sendPublic(q).then((sig) => {
+              if (!sig) return;
+              show({ title: "Sent", body: `It went to ${shortSol(q.to)}, public there like any Solana transfer.`, asset: q.asset, amount: q.amount, sig });
+              setAmount("");
+            });
+          }}
+        />
+      </div>
+      <SolanaSteps task={working ? sol.task : null} amount={value !== null ? `${formatSolAmount(value, asset.decimals)} ${asset.symbol}` : undefined} className="mt-4" />
+      <SolanaError kind="send" className="mt-4" />
+      {modal}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- Receive
+
+function SolanaReceiveView({ claim }: { claim: string | null }) {
+  const sol = useSolana()!;
+  const address = sol.address!;
+  const assets = useShownAssets(sol.balances);
+  const [copied, setCopied] = useState(false);
+  const [qr, setQr] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    void import("qrcode")
+      .then((QR) => QR.toDataURL(address, { margin: 2, width: 272, color: { dark: "#0a0a0a", light: "#ffffff" } }))
+      .then((url) => live && setQr(url))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [address]);
+  const refreshing = sol.task?.kind === "refresh";
+  // A claim link opened this page: Receive is only that payment until it is claimed or the rest
+  // is asked for. A damaged link has nothing to show there, so it stays in the box, which says so.
+  const [left, setLeft] = useState<string | null>(null);
+  const read = claim ? decodeClaim(claim) : null;
+  const alone = Boolean(read && (read.ok || read.why === "locked")) && left !== claim;
+
+  return (
+    <section className="gl-card min-w-0 p-5 sm:p-7">
+      <div className={alone ? "mx-auto w-full max-w-[520px]" : "grid gap-x-10 gap-y-7 lg:grid-cols-2 [&>*]:min-w-0"}>
+        {!alone && <div>
+          <h3 className="text-[15px] font-medium text-foreground">Your private address</h3>
+          <p className="mt-1 text-[13px] leading-relaxed text-mute">
+            People on Hush pay you privately at this address. The token and the amount stay hidden; the address shows on Solana.
+          </p>
+          <div className="mt-3 rounded-[16px] border border-line p-[16px]">
+            <p className="tnum break-all font-mono text-[13px] leading-relaxed text-foreground">{address}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                aria-live="polite"
+                className="btn btn-ink"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(address);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  } catch {
+                    /* the address stays on screen to copy by hand */
+                  }
+                }}
+              >
+                {copied ? "Copied" : "Copy address"}
+              </button>
+            </div>
+          </div>
+          <div className="gl-tile mt-3 p-[16px] sm:p-5">
+            <div className="flex gap-5 max-sm:flex-col max-sm:items-center">
+              {qr ? (
+                // eslint-disable-next-line @next/next/no-img-element -- made here, never by a third party
+                <img src={qr} alt="QR code for your private address on Solana" width={136} height={136} className="h-[136px] w-[136px] shrink-0 rounded-[14px] shadow-card" />
+              ) : (
+                <div className="grid h-[136px] w-[136px] shrink-0 place-items-center rounded-[14px] bg-panel text-[11px] text-mute">Making QR...</div>
+              )}
+              <div className="min-w-0 flex-1 max-sm:w-full">
+                <p className="text-[15px] font-medium text-foreground">Scan to pay privately</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-mute">Anyone on Hush can scan this to pay you on Solana. Send it any way you like.</p>
+              </div>
+            </div>
+          </div>
+        </div>}
+
+        {/* stacked on a phone: a hairline above, as EVM's Receive sets off its second part. The same
+            spot whether it is alone or not, so its success dialog outlives the claim screen. */}
+        <SolanaClaimCard initial={claim} alone={alone} onMore={() => setLeft(claim)} />
+
+        {!alone && <section className="border-t border-line pt-6 lg:col-span-2">
+          <h3 className="text-[15px] font-medium text-foreground">Request a payment</h3>
+          <p className="mt-1 text-[13px] leading-relaxed text-mute">A link with the amount and a note, like an invoice.</p>
+          <SolanaRequestCard />
+        </section>}
+
+        {!alone && <div className="border-t border-line pt-6 lg:col-span-2">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-[15px] font-medium text-foreground">Payments to you</h3>
+            {/* -my-2: the button doesn't push this title below the one beside it */}
+            <button type="button" aria-busy={refreshing || undefined} onClick={() => !sol.task && void sol.refresh()} className="btn btn-quiet btn-sm -my-2 -mr-2 h-10 text-mute">
+              Check now
+            </button>
+          </div>
+          <p className="mt-2 text-[13px] leading-relaxed text-mute">Payments to your private address land in your balance on their own.</p>
+          <ul className="mt-4 divide-y divide-line border-y border-line">
+            {assets.map((a) => (
+              <li key={a.id} className="flex min-h-[56px] items-center justify-between gap-3 py-2.5">
+                <span className="flex min-w-0 items-center gap-3">
+                  <TokenLogo id={a.id} symbol={a.symbol} size={28} />
+                  <span className="text-[14px] text-foreground">{a.symbol}</span>
+                </span>
+                <span className="tnum text-[14px] text-foreground">
+                  {sol.balances ? formatSolAmount(sol.balances[a.id] ?? 0n, a.decimals) : "..."} <span className="text-mute">private</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <SolanaSteps task={refreshing ? sol.task : null} className="mt-4" />
+          <SolanaError kind="refresh" className="mt-4" />
+        </div>}
+      </div>
+    </section>
+  );
+}

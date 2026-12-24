@@ -1,0 +1,12 @@
+import { docsCard } from "@/lib/docsCard";
+import { DropArt } from "@/lib/docsCardArt";
+
+const title = "Practice on testnet";
+const subtitle = "Try every step on testnet before mainnet.";
+
+export const alt = `Hush docs: ${title}. ${subtitle}`;
+export { size, contentType } from "@/lib/docsCard";
+
+export default function OpenGraphImage() {
+  return docsCard({ title, subtitle, art: <DropArt /> });
+}

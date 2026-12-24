@@ -1,0 +1,103 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useLocalShieldNotes } from "@/hooks/useLocalShieldNotes";
+import { useAppAccount } from "@/lib/demo";
+import Link from "next/link";
+import { ExactBalance } from "./prove/ExactBalance";
+import { FundsFlow } from "./prove/FundsFlow";
+import { PaymentFlow } from "./prove/PaymentFlow";
+import { ConnectCard, NoBalanceCard, ProveLayout, SafeToShare } from "./prove/ProofParts";
+
+/**
+ * Prove what you hold, three ways: one balance exactly, "at least" an amount
+ * with the balance hidden, or a private payment. Each is sealed for one
+ * verifier and an expiry. `?mode=` picks the tab so a link can open straight
+ * onto one.
+ */
+const MODES = [
+  { id: "exact", label: "Exact balance", hint: "Show the original value of one private note" },
+  { id: "funds", label: "At least", hint: "Show you hold at least an amount, balance hidden" },
+  { id: "payment", label: "Payment", hint: "Show a private payment, the amount or a minimum" },
+] as const;
+
+type ModeId = (typeof MODES)[number]["id"];
+
+export function DiscloseView() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const sp = useSearchParams();
+  const raw = sp.get("mode");
+  const mode: ModeId = MODES.some((m) => m.id === raw) ? (raw as ModeId) : "exact";
+
+  const { address } = useAppAccount();
+  const { open, merged } = useLocalShieldNotes(address);
+
+  function select(id: ModeId) {
+    const params = new URLSearchParams(Array.from(sp.entries()));
+    if (id === "exact") params.delete("mode");
+    else params.set("mode", id);
+    const q = params.toString();
+    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
+  }
+
+  const what = mode === "payment" ? "a transfer amount" : mode === "funds" ? "available funds" : "a note’s original value";
+
+  return (
+    <div className="space-y-6">
+      <div
+        role="tablist"
+        aria-label="What to prove"
+        className="inline-flex max-w-full rounded-full bg-surface-2 p-1 max-sm:flex max-sm:w-full dark:bg-panel dark:ring-1 dark:ring-line"
+      >
+        {MODES.map((m) => {
+          const active = m.id === mode;
+          return (
+            <button
+              key={m.id}
+              id={`prove-tab-${m.id}`}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-controls="prove-panel"
+              title={m.hint}
+              onClick={() => select(m.id)}
+              className={`gl-tap h-8 whitespace-nowrap rounded-full px-4 text-[13px] transition-colors duration-200 max-sm:flex-auto max-sm:px-3 ${
+                active
+                  ? "bg-panel font-medium text-foreground shadow-card dark:bg-surface-2"
+                  : "text-mute hover:text-foreground"
+              }`}
+            >
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="space-y-2 text-[14px] leading-relaxed text-mute">
+        <p>{mode === "payment"
+          ? "This shows a private transfer into a note. It cannot identify the recipient or rule out a self-payment."
+          : mode === "exact"
+            ? "This shows a note’s original value and knowledge of its key. The note may already be spent. Choose At least to prove available funds."
+            : "This checks that unspent notes cover the minimum when the proof is verified."}</p>
+        <p>
+          Private notes are stored in this browser. Before clearing site data,{" "}
+          <Link className="underline underline-offset-2" href="/app/settings#backup">export an encrypted backup</Link>.
+        </p>
+      </div>
+      <div id="prove-panel" role="tabpanel" aria-labelledby={`prove-tab-${mode}`} className="min-w-0">
+        {!address ? (
+          <ProveLayout aside={<SafeToShare />}>
+            <ConnectCard what={what} />
+          </ProveLayout>
+        ) : mode === "funds" ? (
+          <FundsFlow notes={open} empty={<NoBalanceCard />} />
+        ) : mode === "payment" ? (
+          <PaymentFlow notes={merged} />
+        ) : (
+          <ExactBalance notes={open} />
+        )}
+      </div>
+    </div>
+  );
+}

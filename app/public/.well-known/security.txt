@@ -1,0 +1,6 @@
+Contact: mailto:hello@usehushpay.xyz
+Contact: https://x.com/usehushpay
+Expires: 2027-10-12T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://www.usehushpay.xyz/.well-known/security.txt
+Policy: https://github.com/devndesigner6/hush/blob/main/SECURITY.md#reporting-a-vulnerability
