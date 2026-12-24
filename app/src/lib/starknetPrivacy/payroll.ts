@@ -207,7 +207,7 @@ const STARKNET_PAYEE: PayeeText = {
   read: starknetAddressText,
   missing: "Add their private account on Starknet.",
   wrong: (v) =>
-    v.startsWith("gloamr") ? "That is a Hush address for the other networks. Use their private account on Starknet." : "Not a Starknet address. Copy their private account again from Hush.",
+    v.startsWith("hushr") ? "That is a Hush address for the other networks. Use their private account on Starknet." : "Not a Starknet address. Copy their private account again from Hush.",
 };
 
 export function parseStarknetPayrollCsv(text: string, token: Pick<StarknetToken, "decimals" | "symbol">, opts: { links?: boolean } = {}): ParsedList {

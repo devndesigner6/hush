@@ -203,8 +203,8 @@ if (ON) ok(glim.includes("the local MCP server (@usehushpay/mcp 0.11.0 or later,
 // ---------------------------------------------------------------- the banner (source)
 
 const banner = readFileSync(new URL("../src/components/AnnouncementBanner.tsx", import.meta.url), "utf8");
-ok(banner.includes('"gloam:announce-dismissed:solana-live-v1"') && banner.includes('"gloam:announce-dismissed:bnb-live-v1"'), "the Solana note has its own dismiss key, and the BNB Chain one keeps its own");
-ok(/SOLANA_RINGS_ENABLED \? "solana" : BNB_ENABLED \? "bnb" : null/.test(banner), "Solana's note shows while it is on, else BNB Chain's as before");
+ok(banner.includes('"hush:announce-dismissed:solana-live-v1"') && banner.includes('"hush:announce-dismissed:bnb-live-v1"'), "the Solana note has its own dismiss key, and the BNB Chain one keeps its own");
+ok(/SOLANA_RINGS_ENABLED && STELLAR_ENABLED/.test(banner) && /\?\s*"solana"/.test(banner) && /\?\s*"bnb"/.test(banner), "Solana and Stellar show together when both are on, else Solana, Stellar, or BNB Chain");
 ok(banner.includes("Private payments. The token and the amount stay hidden.") && banner.includes('href="/app/solana"'), "the Solana note's words and link");
 
 // ---------------------------------------------------------------- who makes the proof (source)

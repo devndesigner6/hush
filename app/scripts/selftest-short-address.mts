@@ -156,7 +156,7 @@ const settled = () => new Promise((r) => setTimeout(r, 30));
 await test("parity: the app's short form, prefixes and checks are the SDK's", async () => {
   assert.equal(rt.SHORT_RECEIVE_TAG_PREFIX, sdk.SHORT_RECEIVE_TAG_PREFIX);
   assert.equal(rt.shortAddressOf(payee.tag), short);
-  assert.equal(short.length, 36);
+  assert.equal(short.length, 35);
   const classic = sdk.classicReceiveTag(payee.tag)!;
   assert.equal(rt.shortAddressOf(classic), null, "a hushr1 address has no short form");
   assert.equal(rt.shortAddressOf(short), null, "nor has a short one");
