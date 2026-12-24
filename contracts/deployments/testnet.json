@@ -1,0 +1,20 @@
+{
+  "chainId": 46630,
+  "network": "Robinhood Chain Testnet",
+  "rpc": "https://rpc.testnet.chain.robinhood.com",
+  "explorer": "https://explorer.testnet.chain.robinhood.com",
+  "contracts": {
+    "ShieldPool": "0x2BD98196D90AB45D58843B4c8B8809aa34343d35",
+    "Verifier": null
+  },
+  "deploy": {
+    "txExplorer": "https://explorer.testnet.chain.robinhood.com/tx/0x4607a188a938c6eb1f1efa35df8027b22c0816fa818df1553949cac766fe83fb",
+    "block": 90232912,
+    "owner": "0xE1B0ddF821F1faA9402b0B8C4E66B213f877e828",
+    "deployedAt": "2026-07-14"
+  },
+  "proofLayoutOnChain": 1,
+  "proofLayoutSource": 2,
+  "notes": "Phase-1 live: verifier=0, shield works. Source is Phase-2 layout (amount/asset bound unshield inputs) — redeploy when real verifier ready. Never set always-true mock verifier on funded pool."
+}
+
