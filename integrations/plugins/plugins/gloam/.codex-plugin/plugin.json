@@ -1,0 +1,38 @@
+{
+  "name": "gloam",
+  "version": "0.18.0",
+  "description": "Private stablecoin payments for agents on Tempo, Robinhood Chain, Base, Ethereum, Elysium and BNB Chain, live on mainnet: pay x402 and MPP resources, shield, get paid, with onchain spending limits.",
+  "homepage": "https://usehushpay.xyz/docs/agents",
+  "repository": "https://github.com/devndesigner6/hush",
+  "license": "MIT",
+  "keywords": ["gloam", "tempo", "payments", "privacy", "x402", "mpp", "mcp", "stablecoins", "access-keys"],
+  "author": {
+    "name": "Hush",
+    "email": "hello@usehushpay.xyz",
+    "url": "https://usehushpay.xyz"
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/gloam-setup/SKILL.md"
+    }
+  },
+  "interface": {
+    "displayName": "Hush",
+    "shortDescription": "Private stablecoin payments for agents, live on mainnet",
+    "longDescription": "Pay for x402 and MPP resources, hold a shielded balance and get paid, privately, on Tempo, Robinhood Chain, Base and Ethereum mainnet and their testnets, and on Elysium and BNB Chain mainnet. The owner's wallet authorizes a Tempo access key with a spending limit, an expiry and call scopes that the protocol enforces, so the caps hold even if the agent is tricked or its host is compromised.",
+    "developerName": "Hush",
+    "category": "Finance",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://usehushpay.xyz",
+    "defaultPrompt": [
+      "Set up Hush with a 10 USDC.e a day limit on my Tempo mainnet account.",
+      "Fetch this paid URL and pay for it privately if it asks for a Hush payment.",
+      "How much can the agent still spend today, and what has it paid?"
+    ],
+    "brandColor": "#0B0C0E",
+    "composerIcon": "./assets/gloam-mark.svg",
+    "logo": "./assets/gloam-mark.svg"
+  }
+}

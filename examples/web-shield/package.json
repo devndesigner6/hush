@@ -1,0 +1,29 @@
+{
+  "name": "gloam-web-shield-example",
+  "private": true,
+  "type": "module",
+  "description": "Reference wrapper: shield a private USDG balance in the browser with @usehushpay/sdk, on Robinhood Chain mainnet or testnet.",
+  "scripts": {
+    "artifacts": "mkdir -p public/circuits/final && cp ../../app/public/circuits/shield.wasm ../../app/public/circuits/shield_final.zkey public/circuits/ && cp ../../app/public/circuits/final/shield_final.zkey public/circuits/final/",
+    "predev": "npm run artifacts",
+    "prebuild": "npm run artifacts",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit --incremental false"
+  },
+  "dependencies": {
+    "@usehushpay/sdk": "workspace:*",
+    "next": "16.4.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "snarkjs": "0.7.5",
+    "viem": "^2.55.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gloam",
+  "version": "0.18.0",
+  "description": "Private stablecoin payments for agents on Tempo, Robinhood Chain, Base, Ethereum, Elysium and BNB Chain, live on mainnet: pay x402 and MPP resources, shield, get paid, with onchain spending limits.",
+  "homepage": "https://usehushpay.xyz/docs/agents",
+  "repository": "https://github.com/devndesigner6/hush",
+  "license": "MIT",
+  "keywords": ["gloam", "tempo", "payments", "privacy", "x402", "mpp", "mcp", "stablecoins", "access-keys"],
+  "author": {
+    "name": "Hush",
+    "email": "hello@usehushpay.xyz",
+    "url": "https://usehushpay.xyz"
+  }
+}

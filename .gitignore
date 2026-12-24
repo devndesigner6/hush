@@ -1,0 +1,54 @@
+# dependencies
+node_modules
+.pnpm-store
+
+# next
+.next
+out
+build
+dist
+
+# env / secrets: never commit real keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+DEPLOYER_PK*
+
+# foundry (also in contracts/.gitignore)
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/circuits/build/pot*
+contracts/circuits/build/**/*.ptau
+
+# debug / os
+npm-debug.log*
+.DS_Store
+
+# typescript
+next-env.d.ts
+*.tsbuildinfo
+
+# vercel
+.vercel
+
+# scratch / session artifacts (not part of the project)
+/rf_txs.json
+/tok.json
+/orynth-screenshots/
+*.tmp
+
+# local editor/agent config
+/.claude/
+
+# Local agent instruction files stay on the machine
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+
+# Private audit reports and findings stay off this public repo
+# (published reviews live in app/public/audits)
+/AUDITS/

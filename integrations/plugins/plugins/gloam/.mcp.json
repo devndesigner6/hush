@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "gloam": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@usehushpay/mcp@0.18.0"
+      ]
+    }
+  }
+}

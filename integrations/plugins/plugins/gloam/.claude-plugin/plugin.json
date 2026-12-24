@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "gloam",
+  "displayName": "Hush",
+  "version": "0.18.0",
+  "description": "Private stablecoin payments for agents on Tempo, Robinhood Chain, Base, Ethereum, Elysium and BNB Chain, live on mainnet: pay x402 and MPP resources, shield, get paid, with onchain spending limits.",
+  "author": {
+    "name": "Hush",
+    "email": "hello@usehushpay.xyz"
+  },
+  "homepage": "https://usehushpay.xyz/docs/agents",
+  "repository": "https://github.com/devndesigner6/hush",
+  "license": "MIT",
+  "keywords": [
+    "gloam",
+    "tempo",
+    "payments",
+    "privacy",
+    "x402",
+    "mpp",
+    "mcp",
+    "stablecoins",
+    "access-keys"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "documentationUrl": "https://usehushpay.xyz/docs/agents",
+  "supportUrl": "https://github.com/devndesigner6/hush/issues",
+  "privacyPolicyUrl": "https://www.usehushpay.xyz/privacy",
+  "termsOfServiceUrl": "https://www.usehushpay.xyz/terms"
+}

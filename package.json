@@ -1,0 +1,24 @@
+{
+  "name": "hush",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Private stablecoin payments for people, teams and AI agents on Robinhood Chain, Tempo, Base, Ethereum, Elysium and BNB Chain. Private by default, provable on demand.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "pnpm --filter @hush/app dev",
+    "dev:app": "pnpm --filter @hush/app dev",
+    "build": "pnpm --filter @hush/app build",
+    "build:app": "pnpm --filter @hush/app build",
+    "sdk:build": "pnpm --filter @usehushpay/sdk build",
+    "sdk:test": "pnpm --filter @usehushpay/sdk test",
+    "mcp:build": "pnpm --filter @usehushpay/mcp build",
+    "contracts:build": "cd contracts && forge build",
+    "contracts:test": "cd contracts && forge test",
+    "smoke": "pnpm --filter @hush/app smoke",
+    "lint": "pnpm -r lint"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.34.3"
+}

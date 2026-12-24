@@ -1,0 +1,35 @@
+{
+  "name": "create-hush-app",
+  "version": "0.2.5",
+  "description": "Scaffold a private payments app on Robinhood Chain (mainnet or testnet), powered by @usehushpay/sdk.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "create-hush-app": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "template",
+    "CHANGELOG.md"
+  ],
+  "homepage": "https://usehushpay.xyz/docs/sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devndesigner6/hush.git",
+    "directory": "packages/create-hush-app"
+  },
+  "bugs": {
+    "url": "https://github.com/devndesigner6/hush/issues"
+  },
+  "keywords": [
+    "gloam",
+    "create-hush-app",
+    "robinhood-chain",
+    "privacy",
+    "zero-knowledge",
+    "starter"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  }
+}

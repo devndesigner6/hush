@@ -1,0 +1,94 @@
+{
+  "name": "@usehushpay/game-plugin-hush",
+  "version": "0.5.0",
+  "private": false,
+  "type": "module",
+  "description": "Hush plugin for the GAME framework: private stablecoin payments for Virtuals agents on Base and Robinhood Chain, under per-asset spending limits the agent cannot lift.",
+  "license": "MIT",
+  "homepage": "https://usehushpay.xyz/docs/agents",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devndesigner6/hush.git",
+    "directory": "packages/game-plugin-gloam"
+  },
+  "bugs": {
+    "url": "https://github.com/devndesigner6/hush/issues"
+  },
+  "keywords": [
+    "gloam",
+    "game",
+    "virtuals",
+    "virtuals-protocol",
+    "game-plugin",
+    "acp",
+    "ai-agents",
+    "agent-payments",
+    "stablecoin",
+    "privacy",
+    "zero-knowledge",
+    "spending-limits",
+    "base",
+    "robinhood-chain"
+  ],
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./engine": {
+      "types": "./src/engine.ts",
+      "default": "./src/engine.ts"
+    }
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./engine": {
+        "types": "./dist/engine.d.ts",
+        "default": "./dist/engine.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "plugin_metadata.yml",
+    "limits.example.json",
+    "env.example"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc && node scripts/copy-vkeys.mjs",
+    "prepublishOnly": "node scripts/publish-guard.mjs",
+    "prepack": "npm run typecheck && npm run build",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "test": "tsc --noEmit -p tsconfig.test.json && tsx --test test/*.test.mts",
+    "test:fork": "tsx --test --test-concurrency=1 test/fork.test.mts test/fork.money.test.mts test/fork.retry.test.mts test/fork.feerise.test.mts",
+    "example": "tsx src/example.ts"
+  },
+  "dependencies": {
+    "@usehushpay/sdk": "workspace:^",
+    "@virtuals-protocol/game": "^0.1.14",
+    "snarkjs": "^0.7.5",
+    "viem": "2.55.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "tsx": "^4",
+    "typescript": "^5"
+  }
+}

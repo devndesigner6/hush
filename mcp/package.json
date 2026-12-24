@@ -1,0 +1,91 @@
+{
+  "name": "@usehushpay/mcp",
+  "mcpName": "trade.gloam/gloam",
+  "version": "0.18.0",
+  "private": false,
+  "type": "module",
+  "description": "Hush MCP server: private stablecoin payments for AI agents on Tempo, Robinhood Chain, Base, Ethereum, Elysium, BNB Chain and Solana, live on mainnet, with Starknet and Stellar ready for when they open, under spending limits the agent cannot lift.",
+  "license": "MIT",
+  "homepage": "https://usehushpay.xyz/docs/agents",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devndesigner6/hush.git",
+    "directory": "mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/devndesigner6/hush/issues"
+  },
+  "keywords": [
+    "gloam",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "agent-payments",
+    "x402",
+    "tempo",
+    "stablecoin",
+    "payments",
+    "privacy",
+    "zero-knowledge",
+    "access-keys",
+    "spending-limits",
+    "robinhood-chain",
+    "solana",
+    "starknet",
+    "stellar"
+  ],
+  "bin": {
+    "gloam-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "build": "node scripts/build.mjs",
+    "prepublishOnly": "npm run typecheck && npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test scripts/test-spend-limits.mts scripts/test-spend-attempts.mts scripts/test-notes.mts scripts/test-wallet-send.mts scripts/test-access-key.mts scripts/test-mpp.mts scripts/test-mainnet.mts scripts/test-base.mts scripts/test-ethereum.mts scripts/test-elysium.mts scripts/test-bnb.mts scripts/test-ethereum-sepolia.mts scripts/test-safe-fetch.mts scripts/test-wormhole.mts scripts/test-veya.mts scripts/test-veya-proof.mts scripts/test-veya-adversarial.mts scripts/test-veya-pq.mts scripts/test-plugin-pins.mts scripts/test-swaps.mts scripts/test-x402-cashout.mts scripts/test-solana.mts scripts/test-starknet.mts scripts/test-stellar.mts scripts/test-pq-vaults.mts scripts/test-move-exit.mts",
+    "test:fork": "tsx --test --test-concurrency=1 --test-reporter=tap scripts/fork-send-receipts.mts",
+    "authorize-access-key": "tsx scripts/authorize-access-key.mts",
+    "demo:tempo": "tsx scripts/demo-tempo-agent.mts",
+    "verify:prover": "tsx scripts/verify-transfer-prover.mjs",
+    "smoke": "node scripts/smoke-stdio.mjs"
+  },
+  "dependencies": {
+    "@heliuslabs/spr": "0.9.0-alpha",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@noble/ciphers": "2.4.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "@noble/post-quantum": "0.7.1",
+    "@scure/base": "1.2.6",
+    "@solana/kit": "^8.3.0",
+    "@stellar/stellar-sdk": "17.5.0",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "^0.7.5",
+    "starknet": "10.5.0",
+    "undici": "^6.21.2",
+    "viem": "^2.55.2",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@usehushpay/mppx-hush": "workspace:^",
+    "@usehushpay/sdk": "workspace:^",
+    "@starkware-libs/starknet-privacy-sdk": "file:../app/vendor/starknet-privacy/starknet-privacy-sdk-0.14.4-rc.2-gloam.1.tgz",
+    "@types/node": "^20",
+    "esbuild": "^0.28.1",
+    "tsx": "^4",
+    "typescript": "^5"
+  }
+}

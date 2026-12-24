@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hush setup"
+  short_description: "Connect Hush and give the agent capped spending"
+  default_prompt: "Use $gloam-setup to connect Hush and set up a Tempo access key with a daily limit, without spending."

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "gloam": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@usehushpay/mcp@0.18.0"]
+    }
+  }
+}
