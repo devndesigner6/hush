@@ -67,7 +67,7 @@ await step("the bytes pinned beside each of Circle's contracts are that contract
 
 // ------------------------------------------------------------------ out
 
-/** The exit of the live run: gloam-stellar experiments/exit/testnet/2026-12-23T18-55-41-242Z. */
+/** The exit of the live testnet run (2026-12-23T18-55-41-242Z). */
 const LIVE = {
   terms: { domain: 26, recipient: "0x000000000000000000000000283393c29ce2ab8d42d4269990ea7bd12807be41", maxFee: 2_077_500n, hook: "0x636374702d666f72776172640000000000000000000000000000000000000000", salt: "0xe279aaa427592dc40e51db2c58186ac3c0c4b4de55e913d517d3b3e52d1ba71b" },
   exit: "CDCLKNSSTHR5JWRGJIW3SOYGUMXC5EUYTZNDIMWK5XBVQXSNSAA4F7UB",

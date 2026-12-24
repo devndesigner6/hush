@@ -84,7 +84,7 @@ export const TEST_VAULT = {
 } as const;
 
 /**
- * The mainnet vault, once it is deployed: gloam-stellar's deploy/mainnet/deployment.json, copied
+ * The mainnet vault, once it is deployed: copied from the mainnet deployment record,
  * here by hand after its check-deployment passes. While this is null nothing in the app can
  * reach Stellar mainnet, whatever the environment says.
  */

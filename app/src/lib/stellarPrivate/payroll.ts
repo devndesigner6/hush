@@ -48,7 +48,7 @@ export function parseStellarPayroll(text: string, token: { decimals: number; sym
     wrong: (v) =>
       /^G[A-Z2-7]{55}$/.test(v)
         ? "That is a public Stellar address. Use their private address from Hush."
-        : v.startsWith("gloamr")
+        : v.startsWith("hushr")
           ? "That is a Hush address for the other networks. Use their private address on Stellar."
           : "Not a full private address on Stellar. Ask them to copy it again.",
     keys: ["stellar_address", "stellar address", "stellar", "gloam address"],

@@ -14,7 +14,7 @@ import type { StellarNetwork } from "../stellarNet";
 
 export const KEEP_DAYS = 30;
 const KEEP_MS = KEEP_DAYS * 24 * 60 * 60 * 1000;
-const DB_NAME = "gloam-stellar-keep";
+const DB_NAME = "hush-stellar-keep";
 const STORE = "keep";
 /** The list of kept slots, so signing out finds every one. */
 const SLOTS_ID = "slots";

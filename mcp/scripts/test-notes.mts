@@ -2034,7 +2034,7 @@ if (process.argv.includes("--add-notes") || process.argv.includes("--reserve")) 
     });
     const req = decodeRequirements(priced.encoded);
     const short = shortReceiveTag(String(req.payTo))!;
-    assert.equal(short.length, 36);
+    assert.equal(short.length, 35);
     const part = parseShortReceiveTag(short)!.part.toLowerCase();
     // a stand-in for Base: the payee's keys are written, or not yet
     const base = { written: false, reads: 0 };

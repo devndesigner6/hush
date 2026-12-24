@@ -90,7 +90,7 @@ await run(boss, { kind: "shield", symbol: "XLM", amount: 60_000_000n });
 say("the app account has 6 XLM");
 
 // The agent: its own process, its own empty home, a key made here, and the owner's limits.
-const KEY = "0x" + randomBytes(32).toString("hex"), home = mkdtempSync(join(tmpdir(), "gloam-stellar-agent-"));
+const KEY = "0x" + randomBytes(32).toString("hex"), home = mkdtempSync(join(tmpdir(), "hush-stellar-agent-"));
 const entry = process.env.MCP_ENTRY, stderr: string[] = [];
 const transport = new StdioClientTransport({
   command: entry ? process.execPath : fileURLToPath(new URL("node_modules/.bin/tsx", mcp)),

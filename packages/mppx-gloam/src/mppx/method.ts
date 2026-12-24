@@ -18,7 +18,7 @@ const RequestInput = z.object({
   currency: z.address(),
   decimals: z.number(),
   /** The payee receive tag (hushr2.… or hushr1.…). */
-  recipient: z.string().check(z.regex(/^gloamr[12]\.[A-Za-z0-9_-]+$/, "recipient must be a Hush receive tag")),
+  recipient: z.string().check(z.regex(/^hushr[12]\.[A-Za-z0-9_-]+$/, "recipient must be a Hush receive tag")),
   chainId: z.number(),
   pool: z.address(),
   supportedModes: z.optional(z.array(mode)),

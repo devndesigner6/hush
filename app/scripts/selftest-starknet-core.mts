@@ -158,7 +158,7 @@ const hex = (b: Uint8Array) => Buffer.from(b).toString("hex");
   const raw = Uint8Array.from(Buffer.from(sig.slice(2), "hex"));
   eq(hex(account.evmSignatureBytes(sig)), hex(raw), "a signature in the usual form (v 27/28, low s) is unchanged, so no account opened with one moves");
   const seed = await account.seedFromWalletSignature(raw, 0);
-  eq((await account.keysFromSeed(seed, 0)).address, "0x766fba38b07c994691f7e1b3b62dc9323ea5cec2576511c27eb8bf81d9eb22", "the test key's account is pinned");
+  eq((await account.keysFromSeed(seed, 0)).address, "0x2ef2115a0819ad16804e787afafda94c6428cd3919e1f1fce0e95740b5629a4", "the test key's account is pinned");
   const SECP_N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
   const v01 = `${sig.slice(0, 130)}${(raw[64]! - 27).toString(16).padStart(2, "0")}`;
   const highS = `${sig.slice(0, 66)}${(SECP_N - BigInt(`0x${sig.slice(66, 130)}`)).toString(16).padStart(64, "0")}${raw[64] === 27 ? "1c" : "1b"}`;

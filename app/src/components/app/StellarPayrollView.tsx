@@ -63,7 +63,7 @@ function download(filename: string, text: string) {
   a.click();
   URL.revokeObjectURL(url);
 }
-const exportRun = (r: PayrollRun) => download(`gloam-stellar-payroll-${new Date(r.createdAt).toISOString().slice(0, 10)}.csv`, resultsCsv(r, STELLAR_TOKEN));
+const exportRun = (r: PayrollRun) => download(`hush-stellar-payroll-${new Date(r.createdAt).toISOString().slice(0, 10)}.csv`, resultsCsv(r, STELLAR_TOKEN));
 
 /** Payroll on Stellar: the open-your-account card until the private account is open. */
 export function StellarPayrollPage() {
@@ -349,7 +349,7 @@ function StellarPayrollView({ engine }: { engine: StellarPayrollEngine }) {
         <section className="gl-card min-w-0 p-5 sm:p-6">
           <div className="mb-4 flex items-baseline justify-between gap-3">
             <h2 className="text-[17px] text-foreground">Your team</h2>
-            <button type="button" onClick={() => download("gloam-stellar-payroll-template.csv", TEMPLATE)} className="btn btn-quiet btn-sm -mr-3 text-mute hover:text-foreground">
+            <button type="button" onClick={() => download("hush-stellar-payroll-template.csv", TEMPLATE)} className="btn btn-quiet btn-sm -mr-3 text-mute hover:text-foreground">
               Template
             </button>
           </div>

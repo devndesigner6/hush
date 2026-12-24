@@ -1000,7 +1000,7 @@ const CLAIM_LINK_RE = new RegExp(`${NOT_URL}*?(?:#|%23)claim(?:=|%3D)([A-Za-z0-9
  */
 const SHORT_CLAIM_LINK_RE = new RegExp(String.raw`(?<![A-Za-z0-9.-])(?:https?(?::|%3A)(?:\/|%2F){2})?(?:www\.)?usehushpay\.xyz(?:\/|%2F)c(?:\/|%2F)?(?:#|%23)[0-9A-Za-z]{20,}${NOT_URL}*`, "gi");
 /** A payment request link: to=hushr2... or to=hushr1... in the fragment or the query. */
-const REQUEST_LINK_RE = new RegExp(`${NOT_URL}*?[#?&]to(?:=|%3D)gloamr[12]\\.[A-Za-z0-9_-]{20,}${NOT_URL}*`, "gi");
+const REQUEST_LINK_RE = new RegExp(`${NOT_URL}*?[#?&]to(?:=|%3D)hushr[12]\\.[A-Za-z0-9_-]{20,}${NOT_URL}*`, "gi");
 /** A bare code. Real ones run to dozens or hundreds of characters; "hushr2." in a sentence is not one. */
 // Links write the dot after the prefix as "=" (older ones "-", launch-day ones "%2E"), so a code cut
 // from one is still caught.
@@ -1042,7 +1042,7 @@ function sweepCodes(text: string, kinds: Set<CodeKind>, labels: boolean): string
       return labels ? CODE_LABEL.claim_link : " ";
     });
   }
-  if (/to(?:=|%3D)gloamr[12]\./i.test(t)) {
+  if (/to(?:=|%3D)hushr[12]\./i.test(t)) {
     t = t.replace(REQUEST_LINK_RE, () => {
       kinds.add("request_link");
       return labels ? CODE_LABEL.request_link : " ";

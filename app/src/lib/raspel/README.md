@@ -10,7 +10,7 @@ Raspel checks the proposed disclosure. Hush continues to make and verify the und
 
 ## Source and reproduction
 
-The checked-in files come from [Raspel 17c1564](https://github.com/gloamlabs/raspel/tree/17c156430d71d6889b8db64eda4b3c9c7591d08f/sdk). Build the SDK in a sibling checkout with Rust 1.97.1, the wasm32-unknown-unknown target, Node 24 and the locked dependencies. From the Hush repository root, compare the files with the following commands.
+The checked-in files come from the pinned Raspel SDK build (`17c1564`). Build the SDK in a sibling checkout with Rust 1.97.1, the wasm32-unknown-unknown target, Node 24 and the locked dependencies. From the Hush repository root, compare the files with the following commands.
 
 ```sh
 (cd ../raspel/sdk && npm ci --ignore-scripts && npm run build)

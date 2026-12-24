@@ -1109,7 +1109,7 @@ ok(await screening.screenOtherChainAddresses([cashOutTo, owner.address]), "other
   const fee = await import("../src/lib/solanaRings/cashOutFee");
   const { CASH_OUT_FEE_BPS } = await import("../src/lib/cashOutFee");
   const TO = "8KtxwyZ7n62z4Mjoi7doYNuav8FyqXk5MGhn4pBJedMn" as import("@solana/kit").Address;
-  ok(fee.HUSH_SOLANA_TREASURY === "HzBmGsdh5WkKDg2ZAgn6yW9pyXR3qbUHNLL2Jb1F1gA8", "the fee goes to Hush's Solana treasury");
+  ok(fee.HUSH_SOLANA_TREASURY === "3jDbsZEUx3X7afLn3o5S6crtqn9N4Z7WLG6J1eJKF7HP", "the fee goes to Hush's Solana treasury");
   ok([undefined, "", "0xB390", "not an address"].every((v) => fee.feeRecipientFrom(v) === fee.HUSH_SOLANA_TREASURY), "nothing set, or not a Solana address: the treasury");
   ok(fee.feeRecipientFrom(` ${TO} `) === TO, "a Solana address set in the env sends it there instead");
   ok(fee.SOLANA_FEE_RECIPIENT === fee.HUSH_SOLANA_TREASURY && fee.SOLANA_CASH_OUT_FEE_BPS === 50, "on: 0.5% to the treasury");

@@ -207,7 +207,7 @@ await test("answers ignore punctuation, symbols and curly quotes, and keep lette
   assert.equal(hunt.normalizeGuess("Don\u2019t trust, verify!"), "donttrustverify");
   assert.equal(hunt.normalizeGuess("dont trust verify"), "donttrustverify");
   // symbols go, digits stay
-  assert.equal(hunt.normalizeGuess("$HUSH #1 -> 100%"), "gloam1100");
+  assert.equal(hunt.normalizeGuess("$HUSH #1 -> 100%"), "hush1100");
   // other scripts keep their letters, with their marks
   assert.equal(hunt.normalizeGuess("Größe, Straße!"), "größestraße");
   assert.equal(hunt.normalizeGuess("नमस्ते, दुनिया"), "नमस्तेदुनिया");
@@ -481,7 +481,7 @@ await test("every step is needed: pieces 1 to 3 hold nothing of the prize, and o
 
   for (const form of ["short", "long"] as const) {
     const prize = await prizeNote(form);
-    assert.ok(form === "short" ? /^https:\/\/www\.gloam\.trade\/c#[0-9A-Za-z]{20,}$/.test(prize.link) : prize.link.includes("#claim=gloam1="), prize.link);
+    assert.ok(form === "short" ? /^https:\/\/www\.usehushpay\.xyz\/c#[0-9A-Za-z]{20,}$/.test(prize.link) : prize.link.includes("#claim=gloam1="), prize.link);
     env.HUNT_PRIZE_LINK = prize.link;
     const PIECES = newPieces();
     setPieces(PIECES);

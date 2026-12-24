@@ -287,7 +287,7 @@ await claimStarknetLink({ link: link.url, to: "0x<the claimer's private account>
 
 ## Stellar (not open yet)
 
-The SDK has Hush on Stellar at the subpath `@usehushpay/sdk/stellar`, on Hush's own vault there (a Soroban contract that checks hash-based proofs, [gloam-stellar](https://github.com/devndesigner6/hush)). **Stellar is not open on Hush yet:** opening a mainnet account throws `StellarOffError` until it is. The Stellar vault and its proof verifiers have had no outside review.
+The SDK has Hush on Stellar at the subpath `@usehushpay/sdk/stellar`, on Hush's own Soroban vault checking hash-based proofs. **Stellar mainnet is not open on Hush yet:** opening a mainnet account throws `StellarOffError` until it is. The Stellar vault and its proof verifiers have had no outside review.
 
 **What it hides, plainly:** who paid, who was paid and the amount, for one payment or a whole team. Adding money shows the public wallet and the amount. A cash out shows the destination and the amount, never which private account it came from. A team payment shows about how many people it paid (rounded up to the next 5).
 

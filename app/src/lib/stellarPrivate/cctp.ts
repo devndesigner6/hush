@@ -7,7 +7,7 @@
  * Out (cctpOut). The vault's proof fixes only the address a cash out pays, so
  * a cash out to another network pays an "exit": a contract address that can do
  * one thing, burn its USDC to one recipient on one network, with one most fee.
- * Those terms are what the address is made of (gloam-stellar
+ * Those terms are what the address is made of (Soroban exit contracts).
  * contracts/gloam-exit-factory), so whoever sends it on, the money can go
  * nowhere else. Circle mints it on the other network and delivers it there,
  * for a fee out of the amount.
@@ -42,7 +42,7 @@ export type StellarCctp = {
   /** The networks USDC goes to and comes from. */
   chains: readonly CctpSource[];
   /**
-   * Hush's exit factory (gloam-stellar experiments/exit, or deploy/mainnet
+   * Hush's exit factory (filled in once mainnet contracts are deployed).
    * once it is there), copied here by hand. Null: cashing out to another
    * network is off and nothing shows it.
    */

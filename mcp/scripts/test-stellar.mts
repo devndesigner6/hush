@@ -59,7 +59,7 @@ function fakeSdk(calls: Call[], over: Partial<Sdk> = {}): Sdk {
 }
 
 async function connect(env: Env, sdk: Sdk) {
-  const server = new McpServer({ name: "gloam-stellar-test", version: "0" });
+  const server = new McpServer({ name: "hush-stellar-test", version: "0" });
   stellar.registerStellarTools(server, { env, text: (v) => ({ content: [{ type: "text", text: JSON.stringify(v, null, 2) }] }), errMsg: (e) => (e instanceof Error ? e.message : String(e)), sdk: async () => sdk });
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "t", version: "0" });
@@ -75,7 +75,7 @@ async function connect(env: Env, sdk: Sdk) {
   return { client, call };
 }
 
-const dir = mkdtempSync(join(tmpdir(), "gloam-stellar-test-"));
+const dir = mkdtempSync(join(tmpdir(), "hush-stellar-test-"));
 const keyEnv = (over: Env = {}): Env => ({ HUSH_AGENT_ID: "st", HUSH_SPEND_LOG: join(dir, `log-${Math.random().toString(36).slice(2)}.json`), HUSH_AGENT_PRIVATE_KEY: KEY, HUSH_STELLAR_NETWORK: "testnet", ...over });
 const limits = (over: Env = {}) => keyEnv({ HUSH_LIMIT_NETWORK: "stellar-testnet", HUSH_LIMIT_ASSETS: "USDC", HUSH_LIMIT_MAX_PER_PAYMENT: "5", HUSH_LIMIT_MAX_PER_DAY: "12", HUSH_LIMIT_RECIPIENTS: `${ann!.address},${bob!.address},${G}`, HUSH_LIMIT_TOOLS: "pay", ...over });
 const entries = (env: Env) => (existsSync(env.HUSH_SPEND_LOG!) ? JSON.parse(readFileSync(env.HUSH_SPEND_LOG!, "utf8")).entries : []) as { status: string; amount: string; network: string; symbol: string; hash?: string }[];

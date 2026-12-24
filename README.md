@@ -50,7 +50,7 @@ Hush includes full Stellar testnet support inside the web app at [`/app/stellar`
 - **Private payments:** shield, private send (one-note and two-note spends with encrypted memos), batch payroll (up to 25 recipients), and cash-out on Soroban using local post-quantum proofs.
 - **Wallets & funding:** connects Freighter (Testnet) or Hush embedded wallet; test XLM comes from Friendbot.
 - **Client & API:** built into `app/src/lib/stellarPrivate/`, `app/src/app/app/stellar/`, and `app/src/app/api/stellar/` (including relay and Circle CCTP routes).
-- **Mainnet contracts:** Soroban Rust contracts and `tools/deploy.sh mainnet` live in [`gloamlabs/gloam-stellar`](https://github.com/gloamlabs/gloam-stellar) (prototype, testnet only, no independent audit yet). Stellar mainnet stays off in Hush until you deploy your own vault with your multisig owner and fee recipient and fill in `MAIN_VAULT` in `app/src/lib/stellarPrivate/deployment.ts`.
+- **Mainnet contracts:** Stellar mainnet stays off in Hush until our own Soroban vault and verifiers are deployed with multisig owner and fee recipient wallets and pinned in `MAIN_VAULT` inside `app/src/lib/stellarPrivate/deployment.ts`.
 
 ## Mainnet
 
