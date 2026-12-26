@@ -49,8 +49,20 @@ Hush includes full Stellar testnet support inside the web app at [`/app/stellar`
 
 - **Private payments:** shield, private send (one-note and two-note spends with encrypted memos), batch payroll (up to 25 recipients), and cash-out on Soroban using local post-quantum proofs.
 - **Wallets & funding:** connects Freighter (Testnet) or Hush embedded wallet; test XLM comes from Friendbot.
-- **Client & API:** built into `app/src/lib/stellarPrivate/`, `app/src/app/app/stellar/`, and `app/src/app/api/stellar/` (including relay and Circle CCTP routes).
+- **Client & API:** built into `app/src/lib/stellarPrivate/`, `app/src/app/app/stellar/`, and `app/src/app/api/stellar/` (including relay, spare-node RPC failover via `STELLAR_RPC_SPARE_URL`, and Circle CCTP routes).
 - **Mainnet contracts:** Stellar mainnet stays off in Hush until our own Soroban vault and verifiers are deployed with multisig owner and fee recipient wallets and pinned in `MAIN_VAULT` inside `app/src/lib/stellarPrivate/deployment.ts`.
+
+### Stellar testnet transaction records
+
+Reference testnet records only (do not send real money to these contracts).
+
+| Flow | Contract / Transaction |
+| --- | --- |
+| **App testnet vault** (ledger `6405575`) | [`CDFAOUIUALKTSGAS67YK67QQIEIMRRGRMC7RMBMW3QQPLJD4656CNJ5X`](https://stellar.expert/explorer/testnet/contract/CDFAOUIUALKTSGAS67YK67QQIEIMRRGRMC7RMBMW3QQPLJD4656CNJ5X) · deploy [`3dd708a945d9…`](https://stellar.expert/explorer/testnet/tx/3dd708a945d9457305687b2a9586671417802df47cc23b0efa9edf6964ef589b) |
+| **Private payment** (25 Dec 2026) | Vault [`CCIRAZT6S4QA…`](https://stellar.expert/explorer/testnet/contract/CCIRAZT6S4QAKZJTXFM362DB7FLREYMEY5WWOJQYSQHEOOBOCB7QPHIK) · pay [`0607c8e04c8f…`](https://stellar.expert/explorer/testnet/tx/0607c8e04c8f8c996937794bca3dc0cd4a38789213d90f7a4990e599b07e5efd) · secure [`66d448f50886…`](https://stellar.expert/explorer/testnet/tx/66d448f508865cc8119f2fa1694040234d51b5b544bf7a81b142864ac1e973cf) · cash out [`b1019607bab9…`](https://stellar.expert/explorer/testnet/tx/b1019607bab99c9ff6589a1a0bba5e371741e57d5ab2c64f065f7a4a2c49caba) |
+| **25-person payroll** (25 Dec 2026) | Vault [`CBRZN5BQZKVU…`](https://stellar.expert/explorer/testnet/contract/CBRZN5BQZKVUSIHLCO2JNINZIMHHGVIUOK6UTEFETNVWMQ226EAAXS4J) · prove [`5d29e01b7d4c…`](https://stellar.expert/explorer/testnet/tx/5d29e01b7d4c97303a60991a9a9c84777e69a91adefe7e9ba3e76bf0334ef500) · pay 25 [`ff95e66171db…`](https://stellar.expert/explorer/testnet/tx/ff95e66171dbe2bf4ad866217479de4b9e345413838c56ae16657cf9cf4168f) · cash out [`5595d017865a…`](https://stellar.expert/explorer/testnet/tx/5595d017865af358e2ab452d6f3ac800f56a8e287ce31f7775c2fd48ce7de6f5) |
+| **Cross-network CCTP** (25 Dec 2026) | Vault [`CDXAHSO3YTMQ…`](https://stellar.expert/explorer/testnet/contract/CDXAHSO3YTMQB7ZM2QHG4AIGG4YDQ5EHU2C25VLQL5NLMTU4YDBTJC6Z) · exit [`84dfd2d04fdd…`](https://stellar.expert/explorer/testnet/tx/84dfd2d04fdd4896420b91babd4832bd4e5b5c4d879d55591f671a162f038268) · burn [`d9eb18a40b41…`](https://stellar.expert/explorer/testnet/tx/d9eb18a40b41a8a83d1275bf3e659069ec401990cd497e9da980e8c2854ba6cd) · Arc [`0x525249d370…`](https://testnet.arcscan.app/tx/0x525249d370d6dbb9fac08435fad996265b2d74b825b805ab2f4fc9de73593f29) · return [`dd84f59e2ecb…`](https://stellar.expert/explorer/testnet/tx/dd84f59e2ecb96bf555afb8e8acf64b70b9df70c1db3cc928df58a3eed4c4cc9) |
+| **Claim link & AI agent** (25 Dec 2026) | Claim [`d4bdbe6546d9…`](https://stellar.expert/explorer/testnet/tx/d4bdbe6546d9db58ee1b4ce8d12fe2ddedf668d8f005ede36afef85afc597c77) · team [`74ab150f3a4e…`](https://stellar.expert/explorer/testnet/tx/74ab150f3a4ef9ee52c94485518a7a39478345f7e63183be317f770ffe6d9f5e) · single [`42d6a8eb8e80…`](https://stellar.expert/explorer/testnet/tx/42d6a8eb8e80762fef67336e76b4eb79cc2a7a62f733fec23875ea59ba95141d) |
 
 ## Mainnet
 
