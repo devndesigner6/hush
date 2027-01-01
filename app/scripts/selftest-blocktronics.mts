@@ -812,7 +812,7 @@ await test("Glim: any other address is read on chain first; a wallet or a non-to
   assert.ok((await glim.answerTokenCheck({ address: OUTSIDER as `0x${string}`, symbol: null, chain: "ethereum" }, "Ada")).includes("on Ethereum, so"), "only the chain asked about");
   assert.equal(outbound.length, 0);
   const copy = await glim.answerTokenCheck({ address: COPYCAT as `0x${string}`, symbol: null, chain: null }, "Ada");
-  assert.ok(copy.startsWith("That is the copycat HUSH token") && copy.includes(HUSH_CHECKSUM));
+  assert.ok(copy.startsWith("That is the copycat HUSH token") && (copy.includes(HUSH_CHECKSUM) || copy.includes("No official $HUSH address")));
   assert.equal(outbound.length, 0);
   // a symbol from chain that isn't a plain ticker is never repeated
   tokensOn.base![OUTSIDER] = "visit-scam.xyz";

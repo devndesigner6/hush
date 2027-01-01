@@ -340,7 +340,7 @@ Earlier testnet pools are superseded and listed in [`contracts/ARCHITECTURE.md`]
 
 No private keys in-repo. Deploy with `DEPLOYER_PK` env only. Mainnet uses the trusted setup's final keys (`app/public/circuits/final`); the older testnets' keys are dev artifacts. See [`SECURITY.md`](./SECURITY.md).
 
-Contact: [hello@usehushpay.xyz](mailto:hello@usehushpay.xyz) · [@usehushpay](https://x.com/usehushpay) · Telegram [t.me/usehushpay](https://t.me/usehushpay). Found a security issue? See [`SECURITY.md`](./SECURITY.md#reporting-a-vulnerability).
+Developer: [Hemanth](https://hemantme.in) · [@usehushpay](https://x.com/usehushpay) · Telegram [t.me/usehushpay](https://t.me/usehushpay). Found a security issue? See [`SECURITY.md`](./SECURITY.md#reporting-a-vulnerability).
 
 ## License
 

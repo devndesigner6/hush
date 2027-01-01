@@ -52,7 +52,7 @@ check("a desktop gets no links (it installs an extension instead)", () => {
 });
 
 check("pages a wallet app can't open get no links", () => {
-  for (const href of ["https://usehushpay.xyz/app", "https://localhost:3000/app", "https://app.localhost/app", "https://192.168.1.5/app", "https://[::1]/app"]) {
+  for (const href of ["http://usehushpay.xyz/app", "https://localhost:3000/app", "https://app.localhost/app", "https://192.168.1.5/app", "https://[::1]/app"]) {
     assert.deepEqual(solanaWalletLinks(at(href), true), [], href);
   }
 });

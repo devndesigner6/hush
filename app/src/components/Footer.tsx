@@ -143,9 +143,6 @@ export function Footer() {
                 >
                   <GitHubIcon />
                 </a>
-                <a href="mailto:hello@usehushpay.xyz" className="gl-tap ml-3 text-[15px] text-soft transition-colors hover:text-foreground">
-                  hello@usehushpay.xyz
-                </a>
               </div>
             </div>
           </div>

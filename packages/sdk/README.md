@@ -1107,7 +1107,6 @@ PUBLIC_INPUTS.sealedSwap // [root, nullifier, newCommitmentOut, newCommitmentCha
 - App: [usehushpay.xyz](https://usehushpay.xyz)
 - Source: [github.com/devndesigner6/hush](https://github.com/devndesigner6/hush)
 - X: [@usehushpay](https://x.com/usehushpay)
-- Email: [hello@usehushpay.xyz](mailto:hello@usehushpay.xyz)
 
 ## License
 

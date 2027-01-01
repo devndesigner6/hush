@@ -37,7 +37,7 @@ export function cleanText(raw: unknown, max: number): string {
  */
 export function looksLikeGloam(text: string): boolean {
   const plain = text.toLowerCase().replace(/[1|!]/g, "l").replace(/0/g, "o").replace(/[^a-z]/g, "");
-  return plain.includes("gloam") || plain.replace(/i/g, "l").includes("gloam");
+  return plain.includes("gloam") || plain.replace(/i/g, "l").includes("gloam") || plain.includes("hush");
 }
 
 /** A payment note as it is sent and stored: cleaned, at most 80 characters. */

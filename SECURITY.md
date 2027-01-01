@@ -36,7 +36,7 @@ If a scanner still flags a **public** tx hash or zkey, mark as false positive. I
 
 Thank you for looking. Please report privately; don't open a public issue or post details until a fix ships.
 
-- **Where:** email [hello@usehushpay.xyz](mailto:hello@usehushpay.xyz) with "Security" in the subject, or DM [@usehushpay](https://x.com/usehushpay). A machine-readable contact is at [usehushpay.xyz/.well-known/security.txt](https://usehushpay.xyz/.well-known/security.txt).
+- **Where:** DM [@usehushpay](https://x.com/usehushpay) on X with "Security" in your message. A machine-readable contact is at [usehushpay.xyz/.well-known/security.txt](https://usehushpay.xyz/.well-known/security.txt).
 - **What helps:** the affected contract, route or page, exact steps or a proof of concept, and the impact you saw. Tests on a fork, a local chain or the testnet are ideal; please never test an exploit against the mainnet pools.
 - **What's in scope:** the vault and verifier contracts on mainnet and testnet, the circuits and both key sets, the app and API at usehushpay.xyz, the relay, the SDK and the MCP server.
 - **Please don't:** run attacks that degrade the service for others, touch other people's data or notes, or use social engineering.

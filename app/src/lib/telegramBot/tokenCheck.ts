@@ -183,7 +183,9 @@ export const TOKEN_CHECK_USAGE = "Send a token's contract address, like: token c
 export async function answerTokenCheck(ask: TokenCheckAsk, name: string): Promise<string> {
   if (!blocktronicsEnabled()) return tokenCheckOff(name, ask);
   if (ask.address && COPYCAT_GLOAM.some((a) => a.toLowerCase() === ask.address!.toLowerCase())) {
-    return `That is the copycat HUSH token, not Hush's, and it is flagged as a honeypot. The real $HUSH is ${HUSH_TOKEN.address}.`;
+    return HUSH_TOKEN.address
+      ? `That is the copycat HUSH token, not Hush's, and it is flagged as a honeypot. The real $HUSH is ${HUSH_TOKEN.address}.`
+      : "That is the copycat HUSH token, not Hush's, and it is flagged as a honeypot. No official $HUSH address is published here yet.";
   }
   const where = await locate(ask).catch(() => "not_a_token" as const);
   if (where === "unknown_symbol") return TOKEN_CHECK_USAGE;
