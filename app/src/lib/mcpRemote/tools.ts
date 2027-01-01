@@ -424,7 +424,7 @@ function info(ctx: ToolContext) {
     whatIsPublic: WHAT_IS_PUBLIC,
     ...(SOLANA_RINGS_ENABLED ? { solana: solanaView(ctx.origin) } : {}),
     ...(STARKNET_ENABLED ? { starknet: starknetView(ctx.origin) } : {}),
-    links: { ...appLinks(ctx.origin), github: "https://github.com/devndesigner6/hush", email: "hello@usehushpay.xyz" },
+    links: { ...appLinks(ctx.origin) },
   };
 }
 

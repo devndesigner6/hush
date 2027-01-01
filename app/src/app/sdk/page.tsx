@@ -19,11 +19,6 @@ export const metadata: Metadata = {
     `@usehushpay/sdk: private balances, private payments and proofs for any app or agent on ${liveMainnetNames()}. Plus an MCP server so AI agents can pay over x402 without showing their treasury.`,
 };
 
-const GITHUB = "https://github.com/devndesigner6/hush";
-
-
-/* ---------- line icons (same hand as the landing) ---------- */
-
 const icon = "h-6 w-6 text-foreground";
 function IconBalance() {
   return (
@@ -492,14 +487,6 @@ export default function SdkPage() {
                 <Link href="/docs/agents" className="btn btn-ink">
                   Build a private agent
                 </Link>
-                <a
-                  href={`${GITHUB}/tree/main/mcp`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-quiet"
-                >
-                  MCP server on GitHub <ArrowUpRight />
-                </a>
               </div>
             </div>
 
@@ -533,22 +520,18 @@ export default function SdkPage() {
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {EXAMPLES.map((ex) => (
-                <a
+                <div
                   key={ex.name}
-                  href={`${GITHUB}/tree/main/examples/${ex.name}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="gl-tile group flex min-h-[176px] flex-col p-6 transition-colors hover:bg-surface-2"
+                  className="gl-tile flex min-h-[176px] flex-col p-6"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="rounded-full bg-panel px-2.5 py-1 text-[12px] text-mute">{ex.env}</span>
-                    <ArrowUpRight className="text-mute transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
                   </div>
                   <div className="mt-auto pt-8">
                     <p className="text-[18px] leading-snug tracking-[-0.01em] text-foreground">{ex.name}</p>
                     <p className="mt-1.5 text-[14px] leading-relaxed text-mute">{ex.body}</p>
                   </div>
-                </a>
+                </div>
               ))}
             </div>
           </div>
@@ -560,14 +543,6 @@ export default function SdkPage() {
             <div>
               <h2 className="t-display-l max-w-[11ch]">Honest about where it is</h2>
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-                <a
-                  href={GITHUB}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="gl-arrowlink"
-                >
-                  Source on GitHub <ArrowUpRight />
-                </a>
                 <a
                   href="https://www.npmjs.com/package/@usehushpay/sdk"
                   target="_blank"

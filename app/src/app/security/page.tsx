@@ -26,7 +26,6 @@ const REPORT_PDF = "#";
 const REPORT_LIVE = false;
 
 const COMMIT = "aac9e185bbeaa6b74311236c1cc57077d928f407";
-const REPO = "https://github.com/devndesigner6/hush";
 
 /**
  * The findings, as the report counts them. This is the only place the counts
@@ -211,14 +210,6 @@ const REVIEW: { label: string; value: ReactNode }[] = [
   { label: "Reviewer", value: "Pending independent review" },
   { label: "Report date", value: "Not yet published" },
   { label: "Status", value: "Internal testing only" },
-  {
-    label: "Repository",
-    value: (
-      <a href={REPO} target="_blank" rel="noreferrer" className={inlineLink}>
-        devndesigner6/hush
-      </a>
-    ),
-  },
 ];
 
 function Section({
@@ -451,26 +442,9 @@ export default function SecurityPage() {
         >
           <ul className="divide-y divide-line border-y border-line text-[15px]">
             <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
-              <span className="text-mute">Email</span>
-              <a href="mailto:hello@usehushpay.xyz?subject=Security" className={rowLink}>
-                hello@usehushpay.xyz, with Security in the subject
-              </a>
-            </li>
-            <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
               <span className="text-mute">Direct message</span>
               <a href="https://x.com/usehushpay" target="_blank" rel="noreferrer" className={rowLink}>
                 @usehushpay on X
-              </a>
-            </li>
-            <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
-              <span className="text-mute">Policy</span>
-              <a
-                href={`${REPO}/blob/main/SECURITY.md#reporting-a-vulnerability`}
-                target="_blank"
-                rel="noreferrer"
-                className={rowLink}
-              >
-                SECURITY.md
               </a>
             </li>
           </ul>

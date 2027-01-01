@@ -79,13 +79,6 @@ function TelegramIcon() {
     </svg>
   );
 }
-function GitHubIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.86v2.76c0 .27.18.58.69.48A10 10 0 0 0 12 2z" />
-    </svg>
-  );
-}
 
 /**
  * Footer: an ink panel with an etched dusk landscape bleeding off the bottom,
@@ -134,15 +127,6 @@ export function Footer() {
                 >
                   <TelegramIcon />
                 </a>
-                <a
-                  href="https://github.com/devndesigner6/hush"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Hush on GitHub"
-                  className="grid h-10 w-10 place-items-center rounded-full text-soft transition-colors hover:bg-white/10 hover:text-foreground"
-                >
-                  <GitHubIcon />
-                </a>
               </div>
             </div>
           </div>
@@ -183,17 +167,6 @@ export function Footer() {
           <div className="mt-16 flex flex-col gap-6 border-t border-white/10 py-8 sm:mt-20 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-col gap-2 text-[13px] text-mute sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
               <span>© {year} Hush. Not investment, legal or tax advice.</span>
-              <span>
-                Built by{" "}
-                <a
-                  href="https://hemantme.in"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-soft transition-colors hover:text-foreground"
-                >
-                  Hemanth
-                </a>
-              </span>
             </div>
             <ThemeSegmented />
           </div>

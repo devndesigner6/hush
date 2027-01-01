@@ -9,9 +9,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeSegmented, ThemeToggle } from "@/components/ThemeToggle";
 import { DOCS_TABS, DocsNavList, activeTab } from "./DocsNav";
 import { SearchField, SearchIconButton, useSearchShortcut } from "./DocsSearchTriggers";
-import { CloseIcon, GitHubIcon, MenuIcon } from "./docsUi";
-
-const GITHUB_URL = "https://github.com/devndesigner6/hush";
+import { CloseIcon, MenuIcon } from "./docsUi";
 
 // The search index and palette load apart from the page: fetched once the page
 // is idle, so they are there by the time someone searches, and never in the
@@ -165,15 +163,6 @@ function MobileSheet({
             <ThemeSegmented />
           </div>
           <div className="flex gap-2">
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-ghost flex-1"
-            >
-              <GitHubIcon />
-              GitHub
-            </a>
             <AppLink href="/app" onClick={onClose} className="btn btn-ink flex-1">
               Open app
             </AppLink>
@@ -236,15 +225,6 @@ export function DocsTopBar() {
             </div>
 
             <div className="ml-auto flex items-center justify-end gap-1 lg:ml-0 lg:gap-2">
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="hidden h-9 items-center gap-2 rounded-full px-3 text-[14px] text-soft transition-colors hover:bg-surface hover:text-foreground md:inline-flex"
-              >
-                <GitHubIcon />
-                GitHub
-              </a>
               <SearchIconButton onOpen={openSearch} className="lg:hidden" />
               <span className="hidden sm:block">
                 <ThemeToggle />

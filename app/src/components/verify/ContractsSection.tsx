@@ -32,7 +32,6 @@ import { CheckMark, CopyButton, ExplorerLink } from "./VerifyBits";
  * while people see them (lib/showTestnets).
  */
 
-const GITHUB = "https://github.com/devndesigner6/hush";
 const ENTRIES = contractDirectory();
 const READ_TIMEOUT_MS = 20_000;
 
@@ -467,9 +466,6 @@ export function ContractsSection() {
               >
                 {csv.status === "preparing" && csv.how === "copy" ? "Reading the vaults…" : "Copy all as CSV"}
               </button>
-              <a href={`${GITHUB}/tree/main/contracts`} target="_blank" rel="noreferrer" className="btn btn-quiet">
-                Read the source <ArrowUpRight />
-              </a>
             </div>
           </div>
           <p aria-live="polite" className="mt-3 min-h-[1.25rem] text-[12.5px] text-mute lg:text-right">

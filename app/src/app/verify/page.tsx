@@ -79,7 +79,6 @@ function assetAddress(asset: string): string {
   }
 }
 
-const GITHUB = "https://github.com/devndesigner6/hush";
 
 type Fact = { title: string; body: string; link?: { href: string; label: string } };
 
@@ -107,12 +106,10 @@ const FACTS: Fact[] = [
     ? {
         title: "Post-quantum vault proofs",
         body: `${MAINNET_PROOFS_SENTENCE} Notes made before the move stay in the old vaults until their owner moves them, and the old vaults and the proofs this page checks still use the final keys from a trusted setup with 13 contributors, sealed with drand round 6561386.`,
-        link: { href: `${GITHUB}/releases/tag/ceremony-final`, label: "The ceremony-final release" },
       }
     : {
         title: "Keys from a public ceremony",
         body: "Mainnet proofs use the final keys from a trusted setup with 13 contributors, sealed with drand round 6561386.",
-        link: { href: `${GITHUB}/releases/tag/ceremony-final`, label: "The ceremony-final release" },
       },
   {
     title: "The relay cannot redirect",
@@ -613,21 +610,9 @@ export default function VerifyPage() {
             <div className="space-y-10">
               <ul className="divide-y divide-line border-y border-line text-[15px]">
                 <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
-                  <span className="text-mute">Email</span>
-                  <a href="mailto:hello@usehushpay.xyz?subject=Security" className="inline-flex min-h-10 items-center text-foreground underline decoration-line-strong underline-offset-4 hover:decoration-foreground">
-                    hello@usehushpay.xyz, with Security in the subject
-                  </a>
-                </li>
-                <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
                   <span className="text-mute">Direct message</span>
                   <a href="https://x.com/usehushpay" target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 text-foreground underline decoration-line-strong underline-offset-4 hover:decoration-foreground">
                     @usehushpay on X <ArrowUpRight />
-                  </a>
-                </li>
-                <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
-                  <span className="text-mute">Policy</span>
-                  <a href={`${GITHUB}/blob/main/SECURITY.md#reporting-a-vulnerability`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 text-foreground underline decoration-line-strong underline-offset-4 hover:decoration-foreground">
-                    SECURITY.md <ArrowUpRight />
                   </a>
                 </li>
                 <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">

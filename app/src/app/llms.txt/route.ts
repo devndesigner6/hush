@@ -67,7 +67,6 @@ ${solanaLine()}${starknetLine()}
 - [x402 and MPP payments](https://www.npmjs.com/package/@usehushpay/mppx-hush): \`@usehushpay/mppx-hush\`, a private payment method for paid endpoints.
 - [Virtuals GAME plugin](https://www.npmjs.com/package/@usehushpay/game-plugin-hush): \`@usehushpay/game-plugin-hush\`.
 - [Starter app](https://www.npmjs.com/package/create-hush-app): \`npx create-hush-app\`.
-- [Plugins for Claude Code, Codex and Cursor](https://github.com/devndesigner6/hush)
 
 ## Docs
 
@@ -82,7 +81,6 @@ ${DOCS.map(([path, title, about]) => `- [${title}](${SITE}${path}): ${about}`).j
 - [Security](${SITE}/security)
 - [$HUSH](${SITE}/token)
 - [Status](https://status.usehushpay.xyz)
-- [Source code](https://github.com/devndesigner6/hush): MIT
 `;
 }
 
